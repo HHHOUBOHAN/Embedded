@@ -23,14 +23,12 @@
             "id": "8b7fd7750146d89b",
             "type": "leaf",
             "state": {
-              "type": "markdown",
+              "type": "mindmapview",
               "state": {
-                "file": "项目/平衡小车/平衡车.md",
-                "mode": "source",
-                "source": false
+                "file": "软件/报错调试/调试技巧.md"
               },
-              "icon": "lucide-file",
-              "title": "平衡车"
+              "icon": "blocks",
+              "title": "调试技巧"
             }
           }
         ]
@@ -188,6 +186,18 @@
               "icon": "git-pull-request",
               "title": "Source Control"
             }
+          },
+          {
+            "id": "c34bf783430e4831",
+            "type": "leaf",
+            "state": {
+              "type": "file-properties",
+              "state": {
+                "file": "项目/平衡小车/平衡车思维导图.md"
+              },
+              "icon": "lucide-info",
+              "title": "笔记属性"
+            }
           }
         ],
         "currentTab": 5
@@ -209,53 +219,53 @@
       "obsidian-git:Open Git source control": false
     }
   },
-  "active": "abab8ac80cc78af9",
+  "active": "903babad9257cc05",
   "lastOpenFiles": [
-    "assets/Paste image 1795861350333image.png",
-    "assets/Paste image 1795861215036image.png",
-    "assets/Paste image 1795860788710image.png",
-    "assets/Paste image 1795860778721image.png",
-    "assets/Paste image 1795859819553image.png",
-    "assets/Paste image 1795859641221image.png",
-    "assets/Paste image 1795853192543image.png",
-    "assets/Paste image 1795850600226image.png",
-    "assets/Paste image 1795849081988image.png",
-    "assets/Paste image 1795848961106image.png",
-    "assets/Paste image 1795847907996image.png",
-    "项目/平衡小车/平衡车.md",
-    "项目/平衡小车/平衡车思维导图.md",
-    "image/EMQX_Windows_SSH隧道故障排查与无窗口自启动解决文档 (1).docx",
-    "assets",
+    "assets/Paste image 1795947378539image.png",
+    "assets/Paste image 1795946931257image.png",
+    "assets/Paste image 1795946604717image.png",
+    "assets/Paste image 1795946375430image.png",
+    "assets/Paste image 1795946243682image.png",
+    "assets/Paste image 1795946134932image.png",
+    "assets/Paste image 1795945968092image.png",
+    "assets/Paste image 1795945922363image.png",
+    "assets/Paste image 1795945771694image.png",
+    "assets/Paste image 1795945486939image.png",
+    "assets/Paste image 1795944894781image.png",
+    "软件/STM32/铁头山羊/中断.md",
+    "软件/报错调试/调试技巧.md",
     "中间件/cmark/Cmark.md",
-    "项目/最小系统板/计划.md",
-    "软件/QT&LVGL/未命名思维导图.md",
+    "软件/STM32/江协科技/低功耗.md",
     "软件/QT&LVGL/QT.md",
+    "项目/多功能调试器/项目.md",
+    "项目/多功能调试器/attachments",
+    "学习路线.md",
+    "项目/平衡小车/平衡车思维导图.md",
+    "项目/平衡小车/平衡车.md",
+    "软件/STM32/铁头山羊/EXTI.md",
+    "软件/STM32/铁头山羊/ADC.md",
+    "软件/STM32/铁头山羊/定时器(老).md",
+    "软件/STM32/SPI.md",
+    "软件/STM32/铁头山羊/学习要求.md",
+    "软件/STM32/铁头山羊/I2C.md",
     "软件/STM32/江协科技/FLASH.md",
     "软件/STM32/江协科技/看门狗.md",
-    "软件/STM32/铁头山羊/中断.md",
-    "软件/STM32/铁头山羊/I2C.md",
+    "image/EMQX_Windows_SSH隧道故障排查与无窗口自启动解决文档 (1).docx",
+    "assets",
+    "项目/最小系统板/计划.md",
     "软件/STM32/铁头山羊/串口.md",
-    "软件/STM32/铁头山羊/学习要求.md",
     "软件/STM32/铁头山羊/GPIO.md",
     "软件/STM32/铁头山羊/定时器.md",
-    "软件/STM32/铁头山羊/EXTI.md",
-    "软件/STM32/铁头山羊/定时器(老).md",
-    "学习路线.md",
     "项目/平衡小车/平衡小车注意事项.md",
     "软件/STM32/铁头山羊/时钟.md",
     "硬件/数电/期末备考/数电.md",
     "项目/工程化工作流/工作流.md",
     "中间件/cmark/attachments",
-    "软件/FreeRTOS/任务管理4.md",
-    "软件/FreeRTOS/FreeRTOS简介1.md",
-    "软件/FreeRTOS/C语言基础3.md",
-    "软件/FreeRTOS/课程相关资料.md",
     "软件/STM32/attachments",
     "未命名.base",
     "硬件/数电/attachments",
     "项目/平衡小车/attachments",
     "项目/平衡小车/笔记",
-    "硬件/电路",
-    "硬件/焊接 1"
+    "硬件/电路"
   ]
 }

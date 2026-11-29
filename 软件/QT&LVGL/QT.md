@@ -1,65 +1,10 @@
-# 1. 入门基础与环境搭建
-## 1.1 AI时代为什么还要学QT
-## 1.2 开发环境搭建
-## 1.3 新建第一个QT项目
+---
 
-## 1.4 项目构建流程
-### 1.4.1 CMake 基础语法与流程 (1)
+mindmap-plugin: rich
 
-### 1.4.2 CMake 进阶与模块化 (2)4
+---
 
-## 1.5 信号槽之初体验
-## 1.6 自定义信号槽
-## 1.7 信号槽的5种连接方式
-## 1.8 信号槽扩展知识点
-## 1.9 常用布局详解
-
-# 2. 常用控件 (Widgets)
-## 2.1 窗口-QWidget
-### 2.1.1 窗口-QWidget (1)
-### 2.1.2 窗口-QWidget (2)
-### 2.1.3 窗口-QWidget (3)
-## 2.2 按钮-QPushButton
-## 2.3 标签-QLabel
-## 2.4 文本框-QLineEdit
-## 2.5 单选按钮-QRadioButton
-## 2.6 复选框-QCheckBox
-## 2.7 组合框-QComboBox
-## 2.8 微调框-QSpinBox
-## 2.9 滑动条-QSlider
-## 2.10 进度条-QProgressBar
-## 2.11 工具按钮-QToolButton
-## 2.12 列表框-QListWidget
-## 2.13 表格控件-QTableWidget
-## 2.14 树形控件-QTreeWidget
-
-# 3. 事件系统 (Events)
-## 3.1 事件效果演示与技术点概述
-## 3.2 新建项目与界面布局准备
-## 3.3 鼠标进入与离开事件
-## 3.4 鼠标按下、移动、释放事件
-## 3.5 键盘事件
-## 3.6 定时器事件
-## 3.7 拖放事件
-## 3.8 绘图事件
-## 3.9 右键菜单事件
-## 3.10 传递流程 - 事件处理函数
-## 3.11 传递流程 - 事件分发函数
-## 3.12 传递流程 - 事件过滤函数
-## 3.13 应用案例：简单无边框窗口
-### 3.13.1 应用案例：简单无边框窗口 (1)
-### 3.13.2 应用案例：简单无边框窗口 (2)
-## 3.14 企业项目：真正完善的无边框窗口
-
-# 4. 绘图系统 (Painting)
-## 4.1 效果演示、技术点概述
-## 4.2 常用绘图API一览
-## 4.3 新建项目、界面布局
-## 4.4 控件初始化、关联信号槽
-## 4.5 绘制14种基础形状
-## 4.6 循环绘制
-## 4.7 设置画笔、画刷
-## 4.8 抗锯齿、平移、旋转、缩放
-## 4.9 综合项目：高低温曲线 - 初始化项目
-## 4.10 综合项目：高低温曲线 - 绘制
-## 4.11 综合项目：高低温曲线 - 平滑曲线
+# QT
+``` json
+{"theme":"","mindData":[[{"id":"f5b5c27d-5f2e-c813","text":"QT","isRoot":true,"main":true,"x":3868,"y":3873,"isExpand":true,"layout":{"layoutName":"mindmap2","direct":""},"stroke":"","style":{}},{"id":"256080eb-e1a6-0fb2","text":"","stroke":"#2a6f1c","style":{},"x":3982,"y":3886,"mdText":"","layout":null,"isExpand":true,"pid":"f5b5c27d-5f2e-c813"},{"id":"0203c573-1b5b-8119","text":"信号槽","stroke":"#c8b2de","style":{},"x":3750,"y":3883,"layout":null,"isExpand":true,"pid":"f5b5c27d-5f2e-c813"},{"id":"99171537-87f1-cac4","text":"信号","stroke":"#c8b2de","style":{},"x":3680,"y":3560.5,"isExpand":true,"layout":null,"pid":"0203c573-1b5b-8119"},{"id":"3f26577b-4981-a1c1","text":"槽","stroke":"#c8b2de","style":{},"x":3692,"y":3838.5,"isExpand":true,"layout":null,"pid":"0203c573-1b5b-8119"},{"id":"d69a4330-91dd-9424","text":"事件","stroke":"#c8b2de","style":{},"x":3680,"y":4116.5,"layout":null,"isExpand":true,"pid":"0203c573-1b5b-8119"},{"id":"969022f7-3ba7-3253","text":"信号槽是对象之间的信息通讯的方式","stroke":"#c8b2de","style":{},"x":3456,"y":4151.5,"layout":null,"isExpand":true,"pid":"0203c573-1b5b-8119"},{"id":"eb476846-a763-1bd1","text":"新节点","stroke":"#c8b2de","style":{},"x":3664,"y":4186.5,"layout":null,"isExpand":true,"pid":"0203c573-1b5b-8119"},{"id":"b6c41748-50bb-4b60","text":"新节点","stroke":"#c8b2de","style":{},"x":3664,"y":4221.5,"layout":null,"isExpand":true,"pid":"0203c573-1b5b-8119"},{"id":"e9ba3727-f70a-5fa2","text":"信号是 Qt 对象向外发出的通知","stroke":"#c8b2de","style":{},"x":3422,"y":3560.5,"layout":null,"isExpand":true,"pid":"99171537-87f1-cac4"},{"id":"a9eccd55-41ae-66a0","text":"槽是接收信号后执行的函数","stroke":"#c8b2de","style":{},"x":3462,"y":3595.5,"layout":null,"isExpand":true,"pid":"3f26577b-4981-a1c1"},{"id":"78fa5b74-ba5b-3554","text":"槽函数","stroke":"#c8b2de","style":{},"x":3606,"y":3630.5,"layout":null,"isExpand":true,"pid":"3f26577b-4981-a1c1"},{"id":"238284e9-4828-6289","text":"连接信号槽","stroke":"#c8b2de","style":{},"x":3574,"y":3838.5,"isExpand":true,"layout":null,"pid":"3f26577b-4981-a1c1"},{"id":"cec5214f-7bc0-497f","text":"新节点","stroke":"#c8b2de","style":{},"x":3606,"y":4046.5,"layout":null,"isExpand":true,"pid":"3f26577b-4981-a1c1"},{"id":"1867ef3f-20e4-1ca5","text":"新节点","stroke":"#c8b2de","style":{},"x":3606,"y":4081.5,"layout":null,"isExpand":true,"pid":"3f26577b-4981-a1c1"},{"id":"ac33725a-24f0-dd96","text":"事件是系统或用户发生的某种操作","stroke":"#c8b2de","style":{},"x":3402,"y":4116.5,"layout":null,"isExpand":true,"pid":"d69a4330-91dd-9424"},{"id":"14a86c46-1667-3192","text":"将信号和槽使用connect函数进行连接","stroke":"#c8b2de","style":{},"x":3267,"y":3665.5,"layout":null,"isExpand":true,"pid":"238284e9-4828-6289"},{"id":"cded462d-7a70-db14","text":"connect方法是QObject类的静态方法,有非常多的重载方法![[Paste image 1795784560917image.png]]","stroke":"#c8b2de","style":{},"x":3086,"y":3700.5,"layout":null,"isExpand":true,"pid":"238284e9-4828-6289"},{"id":"f01689ea-70c9-8772","text":"connect函数的一般形式","stroke":"#c8b2de","style":{},"x":3363,"y":3941.5,"layout":null,"isExpand":true,"pid":"238284e9-4828-6289"},{"id":"7fbc7a78-9c4c-787f","text":"connect(sender, signal, receiver, slot);","stroke":"#c8b2de","style":{},"x":3042,"y":3871.5,"layout":null,"isExpand":true,"pid":"f01689ea-70c9-8772"},{"id":"3d576969-c7ed-68e9","text":"sender：发出信号的对象，比如QPushButton按钮","stroke":"#c8b2de","style":{},"x":2964,"y":3906.5,"layout":null,"isExpand":true,"pid":"f01689ea-70c9-8772"},{"id":"2eef542d-cb4c-026d","text":"signal：发出的信号，比如clicked()","stroke":"#c8b2de","style":{},"x":3073,"y":3941.5,"layout":null,"isExpand":true,"pid":"f01689ea-70c9-8772"},{"id":"c9c322dd-1ce2-0f09","text":"receiver：接收信号的对象，比如QWidget窗口","stroke":"#c8b2de","style":{},"x":2988,"y":3976.5,"layout":null,"isExpand":true,"pid":"f01689ea-70c9-8772"},{"id":"714886ed-65cd-a3d1","text":"slot：接收到信号之后，调用的函数","stroke":"#c8b2de","style":{},"x":3073,"y":4011.5,"layout":null,"isExpand":true,"pid":"f01689ea-70c9-8772"}]],"induceData":[],"wireFrameData":[],"relateLinkData":[],"calloutData":[],"opt":{"background":"transparent","fontFamily":"","fontSize":16},"scrollLeft":2939.333251953125,"scrollTop":3908.666748046875,"transformOrigin":[3535.989501953125,4242.666748046875]}
+```
