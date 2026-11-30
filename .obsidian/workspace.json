@@ -8,27 +8,31 @@
         "type": "tabs",
         "children": [
           {
-            "id": "abab8ac80cc78af9",
-            "type": "leaf",
-            "state": {
-              "type": "mindmapview",
-              "state": {
-                "file": "项目/平衡小车/平衡车思维导图.md"
-              },
-              "icon": "blocks",
-              "title": "平衡车思维导图"
-            }
-          },
-          {
             "id": "8b7fd7750146d89b",
             "type": "leaf",
             "state": {
-              "type": "mindmapview",
+              "type": "markdown",
               "state": {
-                "file": "软件/报错调试/调试技巧.md"
+                "file": "项目/平衡小车/平衡车.md",
+                "mode": "source",
+                "source": false
               },
-              "icon": "blocks",
-              "title": "调试技巧"
+              "icon": "lucide-file",
+              "title": "平衡车"
+            }
+          },
+          {
+            "id": "83707c3a1b6dd703",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "软件/STM32/铁头山羊/I2C.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "I2C"
             }
           }
         ]
@@ -168,7 +172,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "项目/平衡小车/平衡车思维导图.md",
+                "file": "项目/平衡小车/平衡车.md",
                 "followCursor": true,
                 "showSearch": true,
                 "searchQuery": ""
@@ -221,33 +225,34 @@
   },
   "active": "903babad9257cc05",
   "lastOpenFiles": [
+    "项目/平衡小车/attachments/image-1796006494123.png",
+    "项目/平衡小车/平衡车思维导图.md",
+    "项目/平衡小车/平衡车.md",
+    "项目/平衡小车/平衡小车注意事项.md",
+    "assets/Paste image 1795954932388image.png",
+    "assets/Paste image 1795954920083image.png",
+    "软件/报错调试/调试技巧.md",
+    "assets/Paste image 1795952835173image.png",
+    "assets/Paste image 1795952566973image.png",
+    "软件/STM32/铁头山羊/I2C.md",
+    "assets/Paste image 1795950485318image.png",
+    "assets/Paste image 1795950419556image.png",
     "assets/Paste image 1795947378539image.png",
     "assets/Paste image 1795946931257image.png",
     "assets/Paste image 1795946604717image.png",
     "assets/Paste image 1795946375430image.png",
-    "assets/Paste image 1795946243682image.png",
-    "assets/Paste image 1795946134932image.png",
-    "assets/Paste image 1795945968092image.png",
-    "assets/Paste image 1795945922363image.png",
-    "assets/Paste image 1795945771694image.png",
-    "assets/Paste image 1795945486939image.png",
-    "assets/Paste image 1795944894781image.png",
     "软件/STM32/铁头山羊/中断.md",
-    "软件/报错调试/调试技巧.md",
     "中间件/cmark/Cmark.md",
     "软件/STM32/江协科技/低功耗.md",
     "软件/QT&LVGL/QT.md",
     "项目/多功能调试器/项目.md",
     "项目/多功能调试器/attachments",
     "学习路线.md",
-    "项目/平衡小车/平衡车思维导图.md",
-    "项目/平衡小车/平衡车.md",
     "软件/STM32/铁头山羊/EXTI.md",
     "软件/STM32/铁头山羊/ADC.md",
     "软件/STM32/铁头山羊/定时器(老).md",
     "软件/STM32/SPI.md",
     "软件/STM32/铁头山羊/学习要求.md",
-    "软件/STM32/铁头山羊/I2C.md",
     "软件/STM32/江协科技/FLASH.md",
     "软件/STM32/江协科技/看门狗.md",
     "image/EMQX_Windows_SSH隧道故障排查与无窗口自启动解决文档 (1).docx",
@@ -256,7 +261,6 @@
     "软件/STM32/铁头山羊/串口.md",
     "软件/STM32/铁头山羊/GPIO.md",
     "软件/STM32/铁头山羊/定时器.md",
-    "项目/平衡小车/平衡小车注意事项.md",
     "软件/STM32/铁头山羊/时钟.md",
     "硬件/数电/期末备考/数电.md",
     "项目/工程化工作流/工作流.md",
