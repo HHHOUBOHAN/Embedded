@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "项目/平衡小车/平衡车.md",
+                "file": "软件/RT-Thread/未命名.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "平衡车"
+              "title": "未命名"
             }
           },
           {
@@ -172,7 +172,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "项目/平衡小车/平衡车.md",
+                "file": "软件/RT-Thread/未命名.md",
                 "followCursor": true,
                 "showSearch": true,
                 "searchQuery": ""
@@ -225,22 +225,23 @@
   },
   "active": "903babad9257cc05",
   "lastOpenFiles": [
-    "项目/平衡小车/attachments/image-1796006494123.png",
     "项目/平衡小车/平衡车思维导图.md",
+    "软件/RT-Thread/未命名.md",
+    "软件/RT-Thread",
     "项目/平衡小车/平衡车.md",
+    "项目/平衡小车/attachments/image-1796026132770.png",
+    "项目/平衡小车/attachments/image-1796025416169.png",
+    "项目/平衡小车/attachments/image-1796025268922.png",
+    "项目/平衡小车/attachments/image-1796024131124.png",
+    "项目/平衡小车/attachments/image-1796023755635.png",
+    "项目/平衡小车/attachments/image-1796021246124.png",
+    "项目/平衡小车/attachments/image-1796020267422.png",
+    "项目/平衡小车/attachments/image-1796020118303.png",
+    "项目/平衡小车/attachments/image-1796017937881.png",
+    "项目/平衡小车/attachments/image-1796017829979.png",
     "项目/平衡小车/平衡小车注意事项.md",
-    "assets/Paste image 1795954932388image.png",
-    "assets/Paste image 1795954920083image.png",
     "软件/报错调试/调试技巧.md",
-    "assets/Paste image 1795952835173image.png",
-    "assets/Paste image 1795952566973image.png",
     "软件/STM32/铁头山羊/I2C.md",
-    "assets/Paste image 1795950485318image.png",
-    "assets/Paste image 1795950419556image.png",
-    "assets/Paste image 1795947378539image.png",
-    "assets/Paste image 1795946931257image.png",
-    "assets/Paste image 1795946604717image.png",
-    "assets/Paste image 1795946375430image.png",
     "软件/STM32/铁头山羊/中断.md",
     "中间件/cmark/Cmark.md",
     "软件/STM32/江协科技/低功耗.md",
@@ -269,7 +270,6 @@
     "未命名.base",
     "硬件/数电/attachments",
     "项目/平衡小车/attachments",
-    "项目/平衡小车/笔记",
-    "硬件/电路"
+    "项目/平衡小车/笔记"
   ]
 }
