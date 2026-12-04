@@ -8,31 +8,31 @@
         "type": "tabs",
         "children": [
           {
-            "id": "8b7fd7750146d89b",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "项目/平衡小车/平衡车.md",
-                "mode": "source",
-                "source": false
-              },
-              "icon": "lucide-file",
-              "title": "平衡车"
-            }
-          },
-          {
             "id": "83707c3a1b6dd703",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "软件/STM32/铁头山羊/I2C.md",
+                "file": "软件/RT-Thread/未命名.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "I2C"
+              "title": "未命名"
+            }
+          },
+          {
+            "id": "bbe9a51b056306bb",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "未命名.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "未命名"
             }
           }
         ]
@@ -172,7 +172,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "项目/平衡小车/平衡车.md",
+                "file": "软件/RT-Thread/未命名.md",
                 "followCursor": true,
                 "showSearch": true,
                 "searchQuery": ""
@@ -225,51 +225,50 @@
   },
   "active": "903babad9257cc05",
   "lastOpenFiles": [
-    "项目/平衡小车/attachments/image-1796100790190.png",
-    "项目/平衡小车/attachments/image-1796100479387.png",
-    "项目/平衡小车/attachments/image-1796100432700.png",
-    "项目/平衡小车/attachments/image-1796100401611.png",
-    "项目/平衡小车/attachments/image-1796098921026.png",
-    "项目/平衡小车/attachments/image-1796098807808.png",
-    "项目/平衡小车/attachments/image-1796098735045.png",
-    "项目/平衡小车/attachments/image-1796098724782.png",
-    "项目/平衡小车/attachments/image-1796098304149.png",
-    "项目/平衡小车/attachments/image-1796098255523.png",
-    "项目/平衡小车/attachments/image-1796097891364.png",
-    "软件/RT-Thread/未命名.md",
-    "项目/平衡小车/平衡车思维导图.md",
-    "软件/RT-Thread",
+    "软件/FreeRTOS/任务管理.md",
+    "软件/FreeRTOS/FreeRTOS简介1.md",
+    "软件/FreeRTOS/C语言基础.md",
+    "软件/FreeRTOS/FreeRTOS内核移植2.md",
+    "软件/FreeRTOS/FreeRTOS参考手册.pdf",
+    "软件/FreeRTOS/课程相关资料.md",
     "项目/平衡小车/平衡车.md",
-    "项目/平衡小车/平衡小车注意事项.md",
-    "软件/报错调试/调试技巧.md",
+    "项目/平衡小车/attachments/image-1796301578253.png",
+    "项目/平衡小车/attachments/image-1796301350436.png",
+    "项目/平衡小车/attachments/image-1796300806990.png",
+    "项目/平衡小车/attachments/image-1796300330562.png",
+    "项目/平衡小车/attachments/image-1796300074941.png",
+    "项目/平衡小车/attachments/image-1796299154785.png",
+    "项目/平衡小车/attachments/image-1796298883120.png",
+    "项目/平衡小车/attachments/image-1796298587921.png",
+    "项目/平衡小车/attachments/image-1796298562351.png",
+    "项目/平衡小车/attachments/image-1796298559554.png",
+    "项目/平衡小车/平衡车思维导图.md",
+    "项目/多功能调试器/项目选型.md",
+    "软件/RT-Thread/未命名.md",
     "软件/STM32/铁头山羊/I2C.md",
     "软件/STM32/铁头山羊/中断.md",
+    "README.md",
+    "思考.md",
+    "学习路线.md",
+    "软件/QT&LVGL/QT.md",
+    "未命名.md",
+    "软件/QT&LVGL/未命名思维导图.md",
+    "软件/QT&LVGL/未命名思维导图 1.md",
+    "软件/RT-Thread",
+    "项目/平衡小车/平衡小车注意事项.md",
+    "软件/报错调试/调试技巧.md",
     "中间件/cmark/Cmark.md",
     "软件/STM32/江协科技/低功耗.md",
-    "软件/QT&LVGL/QT.md",
-    "项目/多功能调试器/项目.md",
     "项目/多功能调试器/attachments",
-    "学习路线.md",
     "软件/STM32/铁头山羊/EXTI.md",
     "软件/STM32/铁头山羊/ADC.md",
     "软件/STM32/铁头山羊/定时器(老).md",
-    "软件/STM32/SPI.md",
-    "软件/STM32/铁头山羊/学习要求.md",
-    "软件/STM32/江协科技/FLASH.md",
-    "软件/STM32/江协科技/看门狗.md",
     "image/EMQX_Windows_SSH隧道故障排查与无窗口自启动解决文档 (1).docx",
     "assets",
-    "项目/最小系统板/计划.md",
-    "软件/STM32/铁头山羊/串口.md",
-    "软件/STM32/铁头山羊/GPIO.md",
-    "软件/STM32/铁头山羊/定时器.md",
-    "软件/STM32/铁头山羊/时钟.md",
-    "硬件/数电/期末备考/数电.md",
     "中间件/cmark/attachments",
     "软件/STM32/attachments",
     "未命名.base",
     "硬件/数电/attachments",
-    "项目/平衡小车/attachments",
-    "项目/平衡小车/笔记"
+    "项目/平衡小车/attachments"
   ]
 }
