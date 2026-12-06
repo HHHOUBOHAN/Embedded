@@ -8,34 +8,35 @@
         "type": "tabs",
         "children": [
           {
-            "id": "83707c3a1b6dd703",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "软件/RT-Thread/未命名.md",
-                "mode": "source",
-                "source": false
-              },
-              "icon": "lucide-file",
-              "title": "未命名"
-            }
-          },
-          {
             "id": "bbe9a51b056306bb",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "未命名.md",
+                "file": "学习路线.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "未命名"
+              "title": "学习路线"
+            }
+          },
+          {
+            "id": "2af98113abdab31d",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "硬件/电路设计/DCDC模块设计.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "DCDC模块设计"
             }
           }
-        ]
+        ],
+        "currentTab": 1
       }
     ],
     "direction": "vertical"
@@ -172,7 +173,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "软件/RT-Thread/未命名.md",
+                "file": "硬件/电路设计/DCDC模块设计.md",
                 "followCursor": true,
                 "showSearch": true,
                 "searchQuery": ""
@@ -225,50 +226,50 @@
   },
   "active": "903babad9257cc05",
   "lastOpenFiles": [
-    "软件/FreeRTOS/任务管理.md",
+    "项目/平衡小车/平衡车.md",
+    "项目/平衡小车/attachments/image-1796470438599.png",
+    "软件/STM32/铁头山羊/IIC/通信协议.md",
+    "软件/STM32/铁头山羊/定时器.md",
+    "学习路线.md",
+    "项目/想法.md",
+    "项目/教训.md",
+    "项目/平衡小车/attachments/image-1796451578980.png",
+    "项目/平衡小车/attachments/image-1796451099059.png",
+    "项目/平衡小车/attachments/image-1796450423695.png",
+    "项目/平衡小车/attachments/image-1796450126395.png",
+    "项目/平衡小车/attachments/image-1796450072157.png",
+    "项目/平衡小车/attachments/image-1796449872883.png",
+    "项目/平衡小车/attachments/image-1796449829538.png",
+    "项目/远程开关灯/需求.md",
+    "项目/远程开关灯/选型.md",
+    "项目/远程开关灯/联网.md",
+    "项目/远程开关灯",
+    "项目/平衡小车/attachments/image-1796440817664.png",
+    "项目/平衡小车/attachments/image-1796440802093.png",
+    "软件/Linux/实验一.md",
+    "软件/Linux/未命名 1.md",
+    "软件/Linux/未命名.md",
     "软件/FreeRTOS/FreeRTOS简介1.md",
+    "软件/Linux",
+    "软件/RT-Thread/未命名.md",
+    "软件/FreeRTOS/任务管理.md",
     "软件/FreeRTOS/C语言基础.md",
     "软件/FreeRTOS/FreeRTOS内核移植2.md",
     "软件/FreeRTOS/FreeRTOS参考手册.pdf",
     "软件/FreeRTOS/课程相关资料.md",
-    "项目/平衡小车/平衡车.md",
-    "项目/平衡小车/attachments/image-1796301578253.png",
-    "项目/平衡小车/attachments/image-1796301350436.png",
-    "项目/平衡小车/attachments/image-1796300806990.png",
-    "项目/平衡小车/attachments/image-1796300330562.png",
-    "项目/平衡小车/attachments/image-1796300074941.png",
-    "项目/平衡小车/attachments/image-1796299154785.png",
-    "项目/平衡小车/attachments/image-1796298883120.png",
-    "项目/平衡小车/attachments/image-1796298587921.png",
-    "项目/平衡小车/attachments/image-1796298562351.png",
-    "项目/平衡小车/attachments/image-1796298559554.png",
     "项目/平衡小车/平衡车思维导图.md",
     "项目/多功能调试器/项目选型.md",
-    "软件/RT-Thread/未命名.md",
     "软件/STM32/铁头山羊/I2C.md",
     "软件/STM32/铁头山羊/中断.md",
     "README.md",
     "思考.md",
-    "学习路线.md",
     "软件/QT&LVGL/QT.md",
-    "未命名.md",
-    "软件/QT&LVGL/未命名思维导图.md",
-    "软件/QT&LVGL/未命名思维导图 1.md",
     "软件/RT-Thread",
-    "项目/平衡小车/平衡小车注意事项.md",
-    "软件/报错调试/调试技巧.md",
-    "中间件/cmark/Cmark.md",
-    "软件/STM32/江协科技/低功耗.md",
     "项目/多功能调试器/attachments",
-    "软件/STM32/铁头山羊/EXTI.md",
-    "软件/STM32/铁头山羊/ADC.md",
-    "软件/STM32/铁头山羊/定时器(老).md",
     "image/EMQX_Windows_SSH隧道故障排查与无窗口自启动解决文档 (1).docx",
     "assets",
     "中间件/cmark/attachments",
     "软件/STM32/attachments",
-    "未命名.base",
-    "硬件/数电/attachments",
-    "项目/平衡小车/attachments"
+    "未命名.base"
   ]
 }
