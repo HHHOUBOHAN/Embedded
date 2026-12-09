@@ -27,12 +27,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "硬件/PCB/绘制技巧.md",
+                "file": "项目/平衡小车/平衡车.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "绘制技巧"
+              "title": "平衡车"
             }
           },
           {
@@ -187,7 +187,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "硬件/电路设计/DCDC模块设计.md",
+                "file": "项目/平衡小车/平衡车.md",
                 "followCursor": true,
                 "showSearch": true,
                 "searchQuery": ""
@@ -238,32 +238,33 @@
       "obsidian-git:Open Git source control": false
     }
   },
-  "active": "2af98113abdab31d",
+  "active": "903babad9257cc05",
   "lastOpenFiles": [
-    "学习路线.md",
+    "项目/平衡小车/attachments/image-1796728740411.png",
+    "项目/平衡小车/attachments/image-1796728468938.png",
+    "项目/平衡小车/attachments/image-1796728135534.png",
+    "项目/平衡小车/attachments/image-1796726791856.png",
+    "项目/平衡小车/attachments/image-1796726578255.png",
+    "项目/平衡小车/attachments/image-1796725578906.png",
+    "项目/平衡小车/attachments/image-1796721558303.png",
+    "项目/平衡小车/attachments/image-1796721494852.png",
+    "项目/平衡小车/attachments/image-1796720438708.png",
+    "项目/平衡小车/attachments/image-1796719664261.png",
+    "项目/平衡小车/attachments/image-1796710272289.png",
     "硬件/PCB/绘制技巧.md",
-    "硬件/PCB/attachments/image-1796536061152.png",
+    "学习路线.md",
     "硬件/PCB/attachments",
     "硬件/PCB/笔记/嘉立创EDA专业版入门教程.md",
     "硬件/PCB/笔记/经验.md",
     "硬件/PCB/问题/嘉立创和AD快捷键统一问题.md",
     "硬件/PCB/问题/未命名.md",
     "硬件/电路设计/DCDC模块设计.md",
-    "硬件/电路设计/attachments/image-1796532540099.png",
-    "硬件/电路设计/attachments/image-1796529235654.png",
-    "硬件/电路设计/attachments/image-1796527981769.png",
     "硬件/电路设计/attachments",
     "项目/平衡小车/平衡车.md",
-    "项目/平衡小车/attachments/image-1796470438599.png",
     "软件/STM32/铁头山羊/IIC/通信协议.md",
     "软件/STM32/铁头山羊/定时器.md",
     "项目/想法.md",
     "项目/教训.md",
-    "项目/平衡小车/attachments/image-1796451578980.png",
-    "项目/平衡小车/attachments/image-1796451099059.png",
-    "项目/平衡小车/attachments/image-1796450423695.png",
-    "项目/平衡小车/attachments/image-1796450126395.png",
-    "项目/平衡小车/attachments/image-1796450072157.png",
     "项目/远程开关灯/需求.md",
     "项目/远程开关灯/选型.md",
     "项目/远程开关灯/联网.md",
