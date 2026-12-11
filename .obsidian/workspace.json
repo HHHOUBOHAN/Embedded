@@ -4,25 +4,25 @@
     "type": "split",
     "children": [
       {
-        "id": "08140c4947c6ef3c",
+        "id": "1c7e3ef00802d8c8",
         "type": "tabs",
         "children": [
           {
-            "id": "bbe9a51b056306bb",
+            "id": "009a6de0f9f5255e",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "学习路线.md",
+                "file": "软件/代码编写规范/单精度&&双精度.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "学习路线"
+              "title": "单精度&&双精度"
             }
           },
           {
-            "id": "2af98113abdab31d",
+            "id": "aadb1d9f8f7bfc31",
             "type": "leaf",
             "state": {
               "type": "markdown",
@@ -33,20 +33,6 @@
               },
               "icon": "lucide-file",
               "title": "平衡车"
-            }
-          },
-          {
-            "id": "2aa15e05c76711f7",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "学习路线.md",
-                "mode": "source",
-                "source": false
-              },
-              "icon": "lucide-file",
-              "title": "学习路线"
             }
           }
         ],
@@ -240,19 +226,31 @@
   },
   "active": "903babad9257cc05",
   "lastOpenFiles": [
-    "项目/平衡小车/attachments/image-1796728740411.png",
-    "项目/平衡小车/attachments/image-1796728468938.png",
-    "项目/平衡小车/attachments/image-1796728135534.png",
-    "项目/平衡小车/attachments/image-1796726791856.png",
-    "项目/平衡小车/attachments/image-1796726578255.png",
-    "项目/平衡小车/attachments/image-1796725578906.png",
-    "项目/平衡小车/attachments/image-1796721558303.png",
-    "项目/平衡小车/attachments/image-1796721494852.png",
-    "项目/平衡小车/attachments/image-1796720438708.png",
-    "项目/平衡小车/attachments/image-1796719664261.png",
-    "项目/平衡小车/attachments/image-1796710272289.png",
-    "硬件/PCB/绘制技巧.md",
+    "项目/平衡小车/attachments/image-1796987731916.png",
+    "项目/平衡小车/attachments/image-1796987722176.png",
+    "项目/平衡小车/attachments/image-1796987392095.png",
+    "项目/平衡小车/反思.md",
+    "项目/平衡小车/未命名思维导图.md",
+    "项目/平衡小车/平衡小车注意事项.md",
+    "项目/平衡小车/平衡车思维导图.md",
+    "项目/平衡小车/平衡车.md",
+    "软件/代码编写规范/单精度&&双精度.md",
+    "软件/代码编写规范/attachments/image-1796983154330.png",
+    "软件/代码编写规范/attachments",
+    "软件/代码编写规范/编写规范.md",
     "学习路线.md",
+    "软件/QT&LVGL/QT.md",
+    "软件/Linux/文件编程.md",
+    "软件/Linux/未命名.md",
+    "软件/Linux",
+    "项目/平衡小车/attachments/image-1796815746679.png",
+    "项目/平衡小车/attachments/image-1796810903285.png",
+    "项目/平衡小车/attachments/image-1796810804317.png",
+    "项目/平衡小车/attachments/image-1796810628883.png",
+    "项目/平衡小车/attachments/image-1796810583438.png",
+    "项目/平衡小车/attachments/image-1796810431588.png",
+    "项目/平衡小车/attachments/image-1796810330893.png",
+    "硬件/PCB/绘制技巧.md",
     "硬件/PCB/attachments",
     "硬件/PCB/笔记/嘉立创EDA专业版入门教程.md",
     "硬件/PCB/笔记/经验.md",
@@ -260,7 +258,6 @@
     "硬件/PCB/问题/未命名.md",
     "硬件/电路设计/DCDC模块设计.md",
     "硬件/电路设计/attachments",
-    "项目/平衡小车/平衡车.md",
     "软件/STM32/铁头山羊/IIC/通信协议.md",
     "软件/STM32/铁头山羊/定时器.md",
     "项目/想法.md",
@@ -270,21 +267,10 @@
     "项目/远程开关灯/联网.md",
     "项目/远程开关灯",
     "软件/Linux/实验一.md",
-    "软件/Linux/未命名 1.md",
-    "软件/Linux/未命名.md",
-    "软件/FreeRTOS/FreeRTOS简介1.md",
     "软件/Linux",
-    "软件/RT-Thread/未命名.md",
-    "软件/FreeRTOS/任务管理.md",
-    "软件/FreeRTOS/C语言基础.md",
-    "软件/FreeRTOS/FreeRTOS内核移植2.md",
     "软件/FreeRTOS/FreeRTOS参考手册.pdf",
-    "软件/FreeRTOS/课程相关资料.md",
-    "项目/平衡小车/平衡车思维导图.md",
     "软件/RT-Thread",
     "项目/多功能调试器/attachments",
-    "image/EMQX_Windows_SSH隧道故障排查与无窗口自启动解决文档 (1).docx",
-    "assets",
-    "中间件/cmark/attachments"
+    "image/EMQX_Windows_SSH隧道故障排查与无窗口自启动解决文档 (1).docx"
   ]
 }
