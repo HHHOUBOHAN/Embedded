@@ -187,7 +187,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "软件/QT&LVGL/俄罗斯方块.md",
+                "file": "软件/RT-Thread/RT-Thread.md",
                 "followCursor": true,
                 "showSearch": true,
                 "searchQuery": ""
@@ -212,7 +212,7 @@
             "state": {
               "type": "file-properties",
               "state": {
-                "file": "项目/平衡小车/平衡车思维导图.md"
+                "file": "软件/RT-Thread/RT-Thread.md"
               },
               "icon": "lucide-info",
               "title": "笔记属性"
@@ -238,8 +238,10 @@
       "obsidian-git:Open Git source control": false
     }
   },
-  "active": "cb93cbb41200e3bc",
+  "active": "903babad9257cc05",
   "lastOpenFiles": [
+    "软件/RT-Thread/attachments/image-1797335112995.png",
+    "软件/RT-Thread/attachments/image-1797335070444.png",
     "软件/RT-Thread/attachments/image-1797328598950.png",
     "软件/RT-Thread/attachments/image-1797328586125.png",
     "软件/QT&LVGL/俄罗斯方块.md",
@@ -261,8 +263,6 @@
     "项目/平衡小车/平衡车.md",
     "项目/平衡小车/attachments/image-1797080735448.png",
     "项目/平衡小车/attachments/image-1797079242071.png",
-    "项目/平衡小车/attachments/image-1797078715238.png",
-    "项目/平衡小车/attachments/image-1797078478868.png",
     "项目/多功能调试器/项目选型.md",
     "软件/代码编写规范/单精度&&双精度.md",
     "硬件/PCB.md",
