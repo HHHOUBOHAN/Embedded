@@ -80,7 +80,7 @@ RT-Thread 将 PIN、I2C、SPI、USB、UART 等作为外设设备，**统一通�
 ### 3.2.1 汇编阶段
 1. 以 MDK-ARM 为例，用户程序入口为 main() 函数，位于 main.c 文件中。系统启动后先从汇编代码 startup_stm32f103xe.s 开始运行，然后跳转到 C 代码，进行 RT-Thread 系统启动，最后进入用户程序入口函数 main()。
 2. 为了在进入 main() 之前完成 RT-Thread 系统功能初始化，我们使用了 MDK 的扩展功能 `$Sub$$` 和 `$Super$$`。可以给 main 添加 `$Sub$$` 的前缀符号作为一个新功能函数 `$Sub$$main`，这个 `$Sub$$main` 可以先调用一些要补充在 main 之前的功能函数（这里添加 RT-Thread 系统启动，进行系统一系列初始化），再调用 `$Super$$main` 转到 main() 函数执行，这样可以让用户不用去管 main() 之前的系统初始化操作。
-### 3.2.2 C阶段
+### 3.2.2 C阶段（rtthread_startup）
 ```
 int rtthread_startup(void)
 {
@@ -108,7 +108,7 @@ int rtthread_startup(void)
     rt_application_init();
 
     /* 定时器线程初始化 */
-    rt_system_timer_thread_init();
+    rt_system_timer_thread_init(); 
 
     /* 空闲线程初始化 */
     rt_thread_idle_init();
@@ -120,6 +120,14 @@ int rtthread_startup(void)
     return 0;
 }
 ```
+
+1. 关中断→ 板级初始化（**板级初始化 (`rt_hw_board_init()`) 是在操作系统内核启动前，针对具体开发板完成的底层硬件配置。它为 RT-Thread 提供了必需的“心跳”（SysTick）、调试输出通道（串口）、动态内存池（堆）以及基础的引脚和时钟环境，是内核能够顺利跑起来的前提。**）→定时器/调度器/信号初始化→ 三个线程初始化（用户main,定时器线程，空闲线程（idle））→ 启动调度器
+2. `rt_system_timer_init()`：初始化“定时器管理链表”：初始化一个全局的**系统定时器列表（`rt_timer_list`）**，这是一个双向链表，用来按超时时间顺序管理所有**软件定时器**（包括 HARD_TIMER 和 SOFT_TIMER 模式）。 **它不是在初始化某个硬件定时器，而是在搭一个“定时器登记处”**，让后续创建的软件定时器有地方挂靠。
+3. `rt_system_timer_thread_init()`：创建“软件定时器线程”，这个函数**只有在开启 `RT_USING_TIMER_SOFT` 宏时才存在**。它专门服务于 **SOFT_TIMER 模式**的软件定时器。
+	- 初始化软件定时器专用的链表 `_soft_timer_list`；
+	- 初始化一个信号量 `_soft_timer_sem`；
+	-  **创建并启动一个名为 `timer` 的线程**（`_timer_thread`）。
+	- 这个 `timer` 线程的职责就是：**在普通线程上下文里，执行所有 SOFT_TIMER 模式定时器的超时函数**。因为 SOFT_TIMER 的回调可能比较复杂，不能放在中断里跑，所以需要一个专门的线程来“兜底”
 ### 3.2.3 启动流程
 1. 启动调度器之前，系统所创建的线程在执行 rt_thread_startup() 后并不会立马运行，它们会**处于就绪状态等待系统调度**；待启动调度器之后，系统才转入第一个线程开始运行，根据调度规则，选择的是就绪队列中优先级最高的线程。
 2. rt_hw_board_init() 中完成系统时钟设置，为系统提供心跳、串口初始化，将系统输入输出终端绑定到这个串口，后续系统运行信息就会从串口打印出来。
@@ -598,7 +606,988 @@ void hook(struct rt_thread* from, struct rt_thread* to);
 
 注：请仔细编写你的钩子函数，稍有不慎将很可能导致整个系统运行不正常（在这个钩子函数中，基本上不允许调用系统 API，更不应该导致当前运行的上下文挂起）。
 # 5. 时钟管理
+操作系统需要通过时间来规范其任务的执行，操作系统中最小的时间单位是时钟节拍 (OS Tick)。 
+## 5.1 时钟节拍
+1. **任何操作系统都需要提供一个时钟节拍，以供系统处理所有和时间有关的事件**，如线程的延时、线程的时间片轮转调度以及定时器超时等。时钟节拍是特定的周期性中断，这个中断可以看做是系统心跳，中断之间的时间间隔取决于不同的应用，一般是 1ms–100ms，时钟节拍率越快，系统的实时响应越快，但是系统的额外开销就越大，从系统启动开始计数的时钟节拍数称为系统时间。
+2. RT-Thread 中，**时钟节拍的长度**可以根据 **RT_TICK_PER_SECOND** 的定义来调整，等于 1/RT_TICK_PER_SECOND 秒。
+## 5.2 时钟节拍的实现方式
+**时钟节拍由配置为中断触发模式的硬件定时器产生**，当中断到来时，将调用一次：void rt_tick_increase(void)，通知操作系统已经过去一个系统时钟。不同硬件定时器中断实现都不同，下面的中断函数以 STM32 定时器作为示例。
+
+```
+void SysTick_Handler(void)
+{
+    /* 进入中断 */
+    rt_interrupt_enter();
+    ……
+    rt_tick_increase();
+    /* 退出中断 */
+    rt_interrupt_leave();
+}
+```
+
+RT-Thread 还提供了用于一次通知内核已经过去多个系统时钟的接口：
+
+```
+void rt_tick_increase_tick(rt_tick_t tick);
+```
+
+该接口会按 `tick` 指定的节拍数更新系统时钟、CPU 使用率统计、线程时间片和定时器状态。和 `rt_tick_increase()` 一样，`rt_tick_increase_tick()` 应在时钟中断上下文中调用。时钟节拍批量增加接口 rt_tick_increase_tick() 的参数如下表所示：
+
+|**参数**|**描述**|
+|---|---|
+|tick|已经过去的系统时钟节拍数|
+|**返回**|无|
+
+在中断函数中调用 rt_tick_increase() 对全局变量 rt_tick 进行自加，代码如下所示：
+
+```
+void rt_tick_increase(void)
+{
+    struct rt_thread *thread;
+
+    /* 全局变量 rt_tick 自加 */
+    ++ rt_tick;
+
+    /* 检查时间片 */
+    thread = rt_thread_self();
+
+    -- thread->remaining_tick;
+    if (thread->remaining_tick == 0)
+    {
+        /* 重新赋初值 */
+        thread->remaining_tick = thread->init_tick;
+
+        /* 线程挂起 */
+        rt_thread_yield();
+    }
+
+    /* 检查定时器 */
+    rt_timer_check();
+}
+```
+
+可以看到全局变量 rt_tick 在每经过一个时钟节拍时，值就会加 1，rt_tick 的值表示了系统从启动开始总共经过的时钟节拍数，即系统时间。此外，每经过一个时钟节拍时，都会检查当前线程的时间片是否用完，以及是否有定时器超时。
+中断中的 rt_timer_check() 用于检查系统硬件定时器链表，如果有定时器超时，将调用相应的超时函数。且所有定时器在定时超时后都会从定时器链表中被移除，而周期性定时器会在它再次启动时被加入定时器链表。
+## 5.3 定时器
+1. 定时器，是指从指定的时刻开始，经过一定的指定时间后触发一个事件，例如定个时间提醒第二天能够按时起床。定时器有硬件定时器和软件定时器之分：
+2. **硬件定时器**是**芯片本身提供的定时功能**。一般是由外部晶振提供给芯片输入时钟，芯片向软件模块提供一组配置寄存器，接受控制输入，到达设定时间值后芯片中断控制器产生时钟中断。硬件定时器的精度一般很高，可以达到纳秒级别，并且是中断触发方式。
+3. **软件定时器**是由操作系统提供的一类系统接口，**它构建在硬件定时器基础之上**，使系统能够提供不受数目限制的定时器服务。
+4. RT-Thread 操作系统提供软件实现的定时器，以时钟节拍（OS Tick）的时间长度为单位，即定时**数值必须是 OS Tick 的整数倍**，例如一个 OS Tick 是 10ms，那么上层软件定时器只能是 10ms，20ms，100ms 等，而不能定时为 15ms。RT-Thread 的定时器也基于系统的节拍，提供了基于节拍整数倍的定时能力。
+### 5.3.1 定时器介绍
+1. RT-Thread 的定时器提供两类定时器机制：
+	- 第一类是**单次触发定时器**，这类定时器在启动后只会**触发一次定时器事件**，然后定时器自动停止。
+	- 第二类是**周期触发定时器**，这类定时器会**周期性的触发定时器事件**，直到用户手动的停止，否则将永远持续执行下去。
+2. 根据超时函数执行时所处的上下文环境，RT-Thread 的定时器可以分为 HARD_TIMER 模式与 SOFT_TIMER 模式 ![定时器上下文环境](https://www.rt-thread.org/document/site/rt-thread-version/rt-thread-standard/programming-manual/timer/figures/05timer_env.png)
+#### 5.3.1.1 HARD_TIMER 模式 （硬件定时器模式）
+1. HARD_TIMER 模式的定时器超时函数在**中断上下文环境**中执行，可以在初始化 / 创建定时器时使用参数 RT_TIMER_FLAG_HARD_TIMER 来指定。
+2. 在中断上下文环境中执行时，对于**超时函数的要求**与中断服务例程的要求相同：**执行时间应该尽量短（系统对紧急事件快速反应，且对正常事件没有影响，所以要求执行时间尽量短），执行时不应导致当前上下文挂起、等待。例如在中断上下文中执行的超时函数它不应该试图去申请动态内存、释放动态内存（申请或者释放动态内存的时候，可能导致上下文休眠）**等。
+3. **RT-Thread 定时器默认的方式是 HARD_TIMER 模式**，即定时器超时后，超时函数是在系统时钟中断的上下文环境中运行的。在中断上下文中的执行方式决定了定时器的超时函数不应该调用任何会让当前上下文挂起的系统函数；也不能够执行非常长的时间，否则会导致其他中断的响应时间加长或抢占了其他线程执行的时间。
+#### 5.3.1.2 SOFT_TIMER 模式 （软件定时器模式）
+1. SOFT_TIMER 模式可配置，**通过宏定义 RT_USING_TIMER_SOFT 来决定是否启用该模式。该模式被启用后，系统会在初始化时创建一个 timer 线程，然后 SOFT_TIMER 模式的定时器超时函数在都会在 timer 线程的上下文环境中执行**。可以在初始化 / 创建定时器时使用参数 RT_TIMER_FLAG_SOFT_TIMER 来指定设置 SOFT_TIMER 模式。
+#### 5.3.1.3 上下文
+1. **上下文**：当前这件事发生时所处的环境、状态和背景信息
+2. **线程上下文**： CPU 正在执行某个线程。这个线程可以被挂起、等待、睡眠，之后再恢复。
+3. **中断上下文**：CPU 正在执行中断服务程序。它不是某个普通线程，不能像线程那样“挂起等一会儿再回来”。
+#### 5.3.1.4 定时器
+1. **芯片外设的硬件定时器（如 SysTick）**  ：这是芯片真实存在的定时器，用来给操作系统提供**系统节拍（OS Tick）**。它的初始化在 **`rt_hw_board_init()`** 里完成，不是在 `rt_system_timer_init()` 里。它确实**没有对应的线程**，到点就直接触发中断。
+2. **RT-Thread 定时器框架里的 “HARD_TIMER 模式”**  ：这是**软件定时器的一种执行模式**，和芯片外设的硬件定时器完全是两回事。 HARD_TIMER 模式的超时函数在**系统时钟中断上下文**里执行，所以它也不需要专门的线程来跑
+### 5.3.2 定时器工作机制
+1. 定时器工作机制：下面以一个例子来说明 RT-Thread 定时器的工作机制。在 RT-Thread 定时器模块中维护着两个重要的全局变量：
+	- 当前系统经过的 tick 时间 **rt_tick**（**系统启动计时以来，硬件节拍中断发生了多少次**）（当硬件定时器中断来临时，它将加 1），
+	- 定时器链表 **rt_timer_list**。系统新创建并激活的定时器都会**按照以超时时间排序的方式**插入到 rt_timer_list 链表中。
+2. 如下图所示，系统当前 tick 值为 20，在当前系统中已经创建并启动了三个定时器，分别是定时时间为 50 个 tick 的 Timer1、100 个 tick 的 Timer2 和 500 个 tick 的 Timer3，这三个定时器分别加上系统当前时间 rt_tick=20，从**小到大排序**链接在 rt_timer_list 链表中，形成如图所示的定时器链表结构。![定时器链表示意图](https://www.rt-thread.org/document/site/rt-thread-version/rt-thread-standard/programming-manual/timer/figures/05timer_linked_list.png)
+3. 而 rt_tick 随着硬件定时器的触发一直在增长（每一次硬件定时器中断来临，rt_tick 变量会加 1），50 个 tick 以后，rt_tick 从 20 增长到 70，与 Timer1 的 timeout 值相等，这时会触发与 Timer1 定时器相关联的超时函数，同时将 Timer1 从 rt_timer_list 链表上删除。同理，100 个 tick 和 500 个 tick 过去后，与 Timer2 和 Timer3 定时器相关联的超时函数会被触发，接着将 Timer2 和 Timer3 定时器从 rt_timer_list 链表中删除。
+4. 如果系统当前定时器状态在 10 个 tick 以后（rt_tick=30）有一个任务新创建了一个 tick 值为 300 的 Timer4 定时器，由于 Timer4 定时器的 timeout=rt_tick+300=330, 因此它将被插入到 Timer2 和 Timer3 定时器中间，形成如下图所示链表结构：![定时器链表插入示意图](https://www.rt-thread.org/document/site/rt-thread-version/rt-thread-standard/programming-manual/timer/figures/05timer_linked_list2.png)
+5. 定时器工作机制有两种：单次触发定时器和周期触发定时器，两种工作机制从 rt_timer_list 链表中删除后情况是不同的
+	- 单次触发定时器（**用完就弃**）：超时触发一次后，直接从 `rt_timer_list` 链表**删除**，状态变为未激活，不再自动触发。
+	- 周期触发定时器（**用完就续**）：超时触发后，先从链表**删除**，再按“当前 `rt_tick` + 定时周期”算出新超时时间，重新按顺序**插回链表**，循环往复，直到手动停止。
+#### 5.3.2.1 定时器控制块 
+在 RT-Thread 操作系统中，定时器控制块由结构体 struct rt_timer 定义并形成定时器内核对象，再链接到内核对象容器中进行管理。它是操作系统用于管理定时器的一个数据结构，会存储定时器的一些信息，例如初始节拍数，超时时的节拍数，也包含定时器与定时器之间连接用的链表结构，超时回调函数等。
+
+```
+struct rt_timer
+{
+    struct rt_object parent;
+    rt_list_t row[RT_TIMER_SKIP_LIST_LEVEL];  /* 定时器链表节点 */
+
+    rt_timer_func_t timeout_func;             /* 定时器超时调用的函数 */
+    void      *parameter;                         /* 超时函数的参数 */
+    rt_tick_t init_tick;                         /* 定时器初始超时节拍数 */
+    rt_tick_t timeout_tick;                     /* 定时器实际超时时的节拍数 */
+};
+typedef struct rt_timer *rt_timer_t;
+```
+
+定时器控制块由 struct rt_timer 结构体定义并形成定时器内核对象，再链接到内核对象容器中进行管理，row 成员则用于把一个激活的（已经启动的）定时器链接到 rt_timer_list 链表中。
+
+#### 5.3.2.2 定时器跳表 (Skip List) 算法 
+
+在前面介绍定时器的工作方式的时候说过，系统新创建并激活的定时器都会按照以超时时间排序的方式插入到 rt_timer_list 链表中，也就是说 t_timer_list 链表是一个有序链表，RT-Thread 中使用了跳表算法来加快搜索链表元素的速度。
+
+跳表是一种基于并联链表的数据结构，实现简单，插入、删除、查找的时间复杂度均为 O(log n)。跳表是链表的一种，但它在链表的基础上增加了 “跳跃” 功能，正是这个功能，使得在查找元素时，跳表能够提供 O(log n)的时间复杂度，举例如下：
+
+一个有序的链表，如下图所示，从该有序链表中搜索元素 {13, 39}，需要比较的次数分别为 {3, 5}，总共比较的次数为 3 + 5 = 8 次。
+
+![有序链表示意图](https://www.rt-thread.org/document/site/rt-thread-version/rt-thread-standard/programming-manual/timer/figures/05timer_skip_list.png)
+
+使用跳表算法后可以采用类似二叉搜索树的方法，把一些节点提取出来作为索引，得到如下图所示的结构：
+
+![有序链表索引示意图](https://www.rt-thread.org/document/site/rt-thread-version/rt-thread-standard/programming-manual/timer/figures/05timer_skip_list2.png)
+
+在这个结构里把 {3, 18,77} 提取出来作为一级索引，这样搜索的时候就可以减少比较次数了, 例如在搜索 39 时仅比较了 3 次（通过比较 3，18，39)。当然我们还可以再从一级索引提取一些元素出来，作为二级索引，这样更能加快元素搜索。
+
+![三层跳表示意图](https://www.rt-thread.org/document/site/rt-thread-version/rt-thread-standard/programming-manual/timer/figures/05timer_skip_list3.png)
+
+所以，定时器跳表可以通过上层的索引，在搜索的时候就减少比较次数，提升查找的效率，这是一种通过 “空间来换取时间” 的算法，在 RT-Thread 中通过宏定义 RT_TIMER_SKIP_LIST_LEVEL 来配置跳表的层数，默认为 1，表示采用一级有序链表图的有序链表算法，每增加一，表示在原链表基础上增加一级索引。
+
+#### 5.3.2.3 定时器的管理方式 
+
+前面介绍了 RT-Thread 定时器并对定时器的工作机制进行了概念上的讲解，本节将深入到定时器的各个接口，帮助读者在代码层次上理解 RT-Thread 定时器。
+
+在系统启动时需要初始化定时器管理系统。可以通过下面的函数接口完成：
+
+```
+void rt_system_timer_init(void);
+```
+
+如果需要使用 SOFT_TIMER，则系统初始化时，应该调用下面这个函数接口：
+
+```
+void rt_system_timer_thread_init(void);
+```
+
+定时器控制块中含有定时器相关的重要参数，在定时器各种状态间起到纽带的作用。定时器的相关操作如下图所示，对定时器的操作包含：创建 / 初始化定时器、启动定时器、运行定时器、删除 / 脱离定时器，所有定时器在定时超时后都会从定时器链表中被移除，而周期性定时器会在它再次启动时被加入定时器链表，这与定时器参数设置相关。在每次的操作系统时钟中断发生时，都会对已经超时的定时器状态参数做改变。
+
+![定时器相关操作](https://www.rt-thread.org/document/site/rt-thread-version/rt-thread-standard/programming-manual/timer/figures/05timer_ops.png)
+### 5.3.3 定时器相关接口
+
+#### 5.3.3.1 创建和删除定时器
+1. 当动态创建一个定时器时，可使用下面的函数接口：
+```
+rt_timer_t rt_timer_create(const char* name,//定时器名称
+                           void (*timeout)(void* parameter),//定时器超时回调函数指针
+                           void* parameter,//传给超时回调函数的参数
+                           rt_tick_t time,//定时时长  单位为tick
+                           rt_uint8_t flag);//定时器标志位
+```
+
+调用该函数接口后，内核首先从动态内存堆中分配一个定时器控制块，然后对该控制块进行基本的初始化。其中的各参数和返回值说明详见下表：
+
+2. rt_timer_create() 的输入参数和返回值
+
+| **参数**                          | **描述**                                                 |
+| ------------------------------- | ------------------------------------------------------ |
+| name                            | 定时器的名称                                                 |
+| void (timeout) (void parameter) | 定时器超时函数指针（当定时器超时时，系统会调用这个函数）                           |
+| parameter                       | 定时器超时函数的入口参数（当定时器超时时，调用超时回调函数会把这个参数做为入口参数传递给超时函数）      |
+| time                            | 定时器的超时时间，单位是时钟节拍                                       |
+| flag                            | 定时器创建时的参数，支持的值包括单次定时、周期定时、硬件定时器、软件定时器等（可以用 “或” 关系取多个值） |
+| **返回**                          | ——                                                     |
+| RT_NULL                         | 创建失败（通常会由于系统内存不够用而返回 RT_NULL）                          |
+| 定时器的句柄                          | 定时器创建成功                                                |
+
+3. include/rtdef.h 中定义了一些定时器相关的宏，如下：
+```
+#define RT_TIMER_FLAG_ONE_SHOT      0x0     /* 单次定时     */
+#define RT_TIMER_FLAG_PERIODIC      0x2     /* 周期定时     */
+
+#define RT_TIMER_FLAG_ACTIVATED     0x1     /* 是否立即启动  */
+
+#define RT_TIMER_FLAG_HARD_TIMER    0x0     /* 硬件定时器   */
+#define RT_TIMER_FLAG_SOFT_TIMER    0x4     /* 软件定时器   */
+#define RT_TIMER_FLAG_THREAD_TIMER  (0x8 | RT_TIMER_FLAG_HARD_TIMER) /* 线程定时器 */
+ 
+```
+上面 2 组值可以以 “或” 逻辑的方式赋给 flag。当指定的 flag 为 RT_TIMER_FLAG_HARD_TIMER 时，如果定时器超时，定时器的回调函数将在时钟中断的服务例程上下文中被调用；当指定的 flag 为 RT_TIMER_FLAG_SOFT_TIMER 时，如果定时器超时，定时器的回调函数将在系统时钟 timer 线程的上下文中被调用。
+4. 系统不再使用动态定时器时，可使用下面的函数接口：
+
+```
+rt_err_t rt_timer_delete(rt_timer_t timer);
+```
+
+调用这个函数接口后，系统会把这个定时器从 rt_timer_list 链表中删除，然后释放相应的定时器控制块占有的内存，其中的各参数和返回值说明详见下表：
+5. rt_timer_delete() 的输入参数和返回值
+
+|**参数**|**描述**|
+|---|---|
+|timer|定时器句柄，指向要删除的定时器|
+|**返回**|——|
+|RT_EOK|删除成功（如果参数 timer 句柄是一个 RT_NULL，将会导致一个 ASSERT 断言）|
+
+#### 5.3.3.2 初始化和脱离定时器 
+1. 当选择静态创建定时器时，可利用 rt_timer_init 接口来初始化该定时器，函数接口如下：
+
+```
+void rt_timer_init(rt_timer_t timer,
+                   const char* name,
+                   void (*timeout)(void* parameter),
+                   void* parameter,
+                   rt_tick_t time, rt_uint8_t flag);
+```
+
+使用该函数接口时会初始化相应的定时器控制块，初始化相应的定时器名称，定时器超时函数等等，其中的各参数和返回值说明详见下表：
+
+2. rt_timer_init() 的输入参数和返回值
+
+|**参数**|**描述**|
+|---|---|
+|timer|定时器句柄，指向要初始化的定时器控制块|
+|name|定时器的名称|
+|void (timeout) (void parameter)|定时器超时函数指针（当定时器超时时，系统会调用这个函数）|
+|parameter|定时器超时函数的入口参数（当定时器超时时，调用超时回调函数会把这个参数做为入口参数传递给超时函数）|
+|time|定时器的超时时间，单位是时钟节拍|
+|flag|定时器创建时的参数，支持的值包括单次定时、周期定时、硬件定时器、软件定时器（可以用 “或” 关系取多个值），详见创建定时器小节|
+
+3. 当一个静态定时器不需要再使用时，可以使用下面的函数接口：
+
+```
+rt_err_t rt_timer_detach(rt_timer_t timer);
+```
+
+脱离定时器时，系统会把定时器对象从内核对象容器中脱离，但是定时器对象所占有的内存不会被释放，其中的各参数和返回值说明详见表下表：
+
+4. rt_timer_detach() 的输入参数和返回值
+
+| **参数** | **描述**             |
+| ------ | ------------------ |
+| timer  | 定时器句柄，指向要脱离的定时器控制块 |
+| **返回** | ——                 |
+| RT_EOK | 脱离成功               |
+5. 静态创建定时器只是对已有内存做初始化，**既不需要运行时 `malloc`，也不需要 `free`；`init/detach` 只是初始化和停用，不是分配和释放**
+6. 软件定时器可以指定回调在那个上下文跑![image-1797755257449.png](attachments/image-1797755257449.png)
+#### 5.3.3.3 启动和停止定时器 
+1. 当定时器被创建或者初始化以后，并不会被立即启动，必须在调用启动定时器函数接口后，才开始工作，启动定时器函数接口如下：
+
+```
+rt_err_t rt_timer_start(rt_timer_t timer);
+```
+
+调用定时器启动函数接口后，定时器的状态将更改为激活状态（**RT_TIMER_FLAG_ACTIVATED**），并按照超时顺序插入到 rt_timer_list 队列链表中，其中的各参数和返回值说明详见下表：
+
+2. rt_timer_start() 的输入参数和返回值
+
+|**参数**|**描述**|
+|---|---|
+|timer|定时器句柄，指向要启动的定时器控制块|
+|**返回**|——|
+|RT_EOK|启动成功|
+
+
+3. 启动定时器以后，若想使它停止，可以使用下面的函数接口：
+
+```
+rt_err_t rt_timer_stop(rt_timer_t timer);
+```
+
+调用定时器停止函数接口后，定时器状态将更改为停止状态，并从 rt_timer_list 链表中脱离出来不参与定时器超时检查。当一个（周期性）定时器超时时，也可以调用这个函数接口停止这个（周期性）定时器本身，其中的各参数和返回值说明详见下表：
+
+4. rt_timer_stop() 的输入参数和返回值
+
+|**参数**|**描述**|
+|---|---|
+|timer|定时器句柄，指向要停止的定时器控制块|
+|**返回**|——|
+|RT_EOK|成功停止定时器|
+|- RT_ERROR|timer 已经处于停止状态|
+
+#### 5.3.3.4 控制定时器 
+
+1. RT-Thread 也额外提供了定时器控制函数接口，以获取或设置更多定时器的信息。控制定时器函数接口如下：
+
+```
+rt_err_t rt_timer_control(rt_timer_t timer, int cmd, void *arg);
+```
+
+控制定时器函数接口可根据命令类型参数，来查看或改变定时器的设置，其中的各参数和返回值说明详见下表：
+
+2. rt_timer_control() 的输入参数和返回值
+
+| **参数** | **描述**                                                 |
+| ------ | ------------------------------------------------------ |
+| timer  | 定时器句柄，指向要控制的定时器控制块                                     |
+| cmd    | 用于控制定时器的命令，**可设置 / 获取定时时间、定时器模式、运行状态、超时回调和回调参数等**      |
+| arg    | 与 cmd 相对应的控制命令参数 比如，cmd 为设定超时时间时，就可以将超时时间参数通过 arg 进行设定 |
+| **返回** | ——                                                     |
+| RT_EOK | 成功                                                     |
+
+3. 函数参数 cmd 支持的命令：
+
+```
+#define RT_TIMER_CTRL_SET_TIME      0x0     /* 设置定时器超时时间       */
+#define RT_TIMER_CTRL_GET_TIME      0x1     /* 获得定时器超时时间       */
+#define RT_TIMER_CTRL_SET_ONESHOT   0x2     /* 设置定时器为单次定时器   */
+#define RT_TIMER_CTRL_SET_PERIODIC  0x3     /* 设置定时器为周期型定时器 */
+#define RT_TIMER_CTRL_GET_STATE     0x4     /* 获取定时器运行状态       */
+#define RT_TIMER_CTRL_GET_REMAIN_TIME 0x5   /* 获取定时器超时 tick      */
+#define RT_TIMER_CTRL_GET_FUNC      0x6     /* 获取定时器超时函数       */
+#define RT_TIMER_CTRL_SET_FUNC      0x7     /* 设置定时器超时函数       */
+#define RT_TIMER_CTRL_GET_PARM      0x8     /* 获取定时器回调参数       */
+#define RT_TIMER_CTRL_SET_PARM      0x9     /* 设置定时器回调参数       */
+```
+
+`RT_TIMER_CTRL_SET_TIME` 和 `RT_TIMER_CTRL_GET_TIME` 的 `arg` 类型为 `rt_tick_t *`。设置超时时间时，传入值必须小于 `RT_TICK_MAX / 2`。`RT_TIMER_CTRL_GET_STATE` 的 `arg` 类型为 `rt_uint32_t *`，返回 `RT_TIMER_FLAG_ACTIVATED` 或 `RT_TIMER_FLAG_DEACTIVATED`。`RT_TIMER_CTRL_GET_REMAIN_TIME` 当前返回定时器记录的超时 tick，`arg` 类型为 `rt_tick_t *`。`RT_TIMER_CTRL_GET_FUNC` / `RT_TIMER_CTRL_GET_PARM` 的 `arg` 类型为 `void **`；`RT_TIMER_CTRL_SET_FUNC` 的 `arg` 直接传入超时函数指针，`RT_TIMER_CTRL_SET_PARM` 的 `arg` 直接传入回调参数。
+
+使用示例：
+
+```
+rt_tick_t timeout_tick;
+rt_tick_t remain_tick;
+rt_uint32_t state;
+
+timeout_tick = rt_tick_from_millisecond(2000);
+rt_timer_control(timer1, RT_TIMER_CTRL_SET_TIME, &timeout_tick);
+rt_timer_control(timer1, RT_TIMER_CTRL_GET_REMAIN_TIME, &remain_tick);
+rt_timer_control(timer1, RT_TIMER_CTRL_GET_STATE, &state);
+```
+### 5.3.4 高精度延时
+1. RT-Thread 定时器的最小精度是由系统时钟节拍所决定的（1 OS Tick = 1/RT_TICK_PER_SECOND 秒，RT_TICK_PER_SECOND 值在 rtconfig.h 文件中定义），定时器设定的时间必须是 OS Tick 的整数倍。当需要实现更短时间长度的系统定时时，例如 OS Tick 是 10ms，而程序需要实现 1ms 的定时或延时，这种时候操作系统定时器将不能够满足要求，只能通过读取系统某个硬件定时器的计数器或直接使用硬件定时器的方式。
+2. 在 Cortex-M 系列中，SysTick 已经被 RT-Thread 用于作为 OS Tick 使用，它被配置成 1/RT_TICK_PER_SECOND 秒后触发一次中断的方式，中断处理函数使用 Cortex-M3 默认的 SysTick_Handler 名字。在 Cortex-M3 的 CMSIS（Cortex Microcontroller Software Interface Standard）规范中规定了 SystemCoreClock 代表芯片的主频，所以基于 SysTick 以及 SystemCoreClock，我们能够使用 SysTick 获得一个精确的延时函数，如下例所示，Cortex-M3 上的基于 SysTick 的精确延时（需要系统在使能 SysTick 后使用）：
+高精度延时的例程如下所示：
+```
+#include <board.h>
+void rt_hw_us_delay(rt_uint32_t us)
+{
+    rt_uint32_t ticks;
+    rt_uint32_t told, tnow, tcnt = 0;
+    rt_uint32_t reload = SysTick->LOAD;
+
+    /* 获得延时经过的 tick 数 */
+    ticks = us * reload / (1000000 / RT_TICK_PER_SECOND);
+    /* 获得当前时间 */
+    told = SysTick->VAL;
+    while (1)
+    {
+        /* 循环获得当前时间，直到达到指定的时间后退出循环 */
+        tnow = SysTick->VAL;
+        if (tnow != told)
+        {
+            if (tnow < told)
+            {
+                tcnt += told - tnow;
+            }
+            else
+            {
+                tcnt += reload - tnow + told;
+            }
+            told = tnow;
+            if (tcnt >= ticks)
+            {
+                break;
+            }
+        }
+    }
+}
+```
+入口参数 us 指示出需要延时的微秒数目
+函数只能支持低于 1 OS Tick 的延时，否则SysTick会出现溢出而不能沟获得指定的延时时间
 # 6. 线程间同步
+1. 在多线程实时系统中，一项工作的完成往往可以通过多个线程协调的方式共同来完成，那么多个线程之间如何 “默契” 协作才能使这项工作无差错执行？下面举个例子说明。
+2. 例如一项工作中的两个线程：一个线程从传感器中接收数据并且将数据写到共享内存中，同时另一个线程周期性的从共享内存中读取数据并发送去显示，下图描述了两个线程间的数据传递：![线程间数据传递示意图](https://www.rt-thread.org/document/site/rt-thread-version/rt-thread-standard/programming-manual/ipc1/figures/06inter_ths_commu1.png)
+3. 如果对共享内存的访问不是排他性的，那么各个线程间可能同时访问它，这将引起**数据一致性**的问题。例如，在显示线程试图显示数据之前，接收线程还未完成数据的写入，那么显示将包含不同时间采样的数据，造成显示数据的错乱。
+4. 将传感器数据写入到共享内存块的接收线程 #1 和将传感器数据从共享内存块中读出的线程 #2 都会访问同一块内存。为了防止出现数据的差错，两个线程访问的动作必须是**互斥**进行的，应该是在一个线程对共享内存块操作完成后，才允许另一个线程去操作，这样，接收线程 #1 与显示线程 #2 才能正常配合，使此项工作正确地执行。
+5. 同步是指按预定的先后次序进行运行，**线程同步**是指多个线程通过特定的机制（如互斥量，事件对象，临界区）来控制线程之间的执行顺序，也可以说是在线程之间通过同步建立起执行顺序的关系，如果没有同步，那线程之间将是无序的。
+6. **多个线程操作 / 访问同一块区域（代码）**，这块代码就称为**临界区**，上述例子中的共享内存块就是临界区。线程互斥是指对于临界区资源访问的排它性。当多个线程都要使用临界区资源时，任何时刻最多只允许一个线程去使用，其它要使用该资源的线程必须等待，直到占用资源者释放该资源。线程互斥可以看成是一种特殊的线程同步。
+7. 线程的同步方式有很多种，其核心思想都是：**在访问临界区的时候只允许一个 (或一类) 线程运行。**进入 / 退出临界区的方式有很多种：
+	- 调用 rt_hw_interrupt_disable() 进入临界区，调用 rt_hw_interrupt_enable() 退出临界区； 
+	- 调用 rt_enter_critical() 进入临界区，调用 rt_exit_critical() 退出临界区。
+	- `rt_enter_critical()` 会返回进入临界区后的嵌套层级。需要按进入时的层级安全退出时，可调用 `rt_exit_critical_safe(level)`。
+8. 多个执行单元（线程，中断）同时执行临界区，操作临界区资源，会导致竟态产生，为了解决这种竞态问题，通过几种同步互斥机制
+9. 多种线程间的同步方式：**信号量**（semaphore）、**互斥量**（mutex）、和**事件集**（event）
+## 6.1 信号量
+以生活中的停车场为例来理解信号量的概念：
+
+①当停车场空的时候，停车场的管理员发现有很多空车位，此时会让外面的车陆续进入停车场获得停车位；
+
+②当停车场的车位满的时候，管理员发现已经没有空车位，将禁止外面的车进入停车场，车辆在外排队等候；
+
+③当停车场内有车离开时，管理员发现有空的车位让出，允许外面的车进入停车场；待空车位填满后，又禁止外部车辆进入。
+
+在此例子中，**管理员就相当于信号量，管理员手中空车位的个数就是信号量的值（非负数，动态变化）；停车位相当于公共资源（临界区），车辆相当于线程。车辆通过获得管理员的允许取得停车位，就类似于线程通过获得信号量访问公共资源**
+### 6.1.1 信号量工作机制
+
+信号量是一种轻型的用于解决**线程间同步问题的内核对象**，线程可以获取或释放它，从而达到同步或互斥的目的。
+
+信号量工作示意图如下图所示，每个**信号量对象都有一个信号量值和一个线程等待队列**，信号量的值对应了信号量对象的实例数目、资源数目，假如信号量值为 5，则表示共有 5 个信号量实例（资源）可以被使用，当信号量实例数目为零时，再申请该信号量的线程就会被挂起在该信号量的等待队列上，等待可用的信号量实例（资源）。
+
+![信号量工作示意图](https://www.rt-thread.org/document/site/rt-thread-version/rt-thread-standard/programming-manual/ipc1/figures/06sem_work.png)
+
+### 6.1.2 信号量控制块 
+在 RT-Thread 中，信号量控制块是操作系统用于管理信号量的一个数据结构，由结构体 struct rt_semaphore 表示。另外一种 C 表达方式 rt_sem_t，表示的是信号量的句柄，在 C 语言中的实现是指向信号量控制块的指针。信号量控制块结构的详细定义如下：
+```
+struct rt_semaphore
+{
+   struct rt_ipc_object parent;  /* 继承自 ipc_object 类 */
+   rt_uint16_t value;            /* 信号量的值 */
+   rt_uint16_t max_value;        /* 信号量的最大值 */
+   struct rt_spinlock spinlock;  /* 自旋锁 */
+};
+/* rt_sem_t 是指向 semaphore 结构体的指针类型 */
+typedef struct rt_semaphore* rt_sem_t;
+```
+rt_semaphore 对象从 rt_ipc_object 中派生，由 IPC 容器所管理，信号量的最大值是 65535。
+### 6.1.3 信号量的管理方式
+信号量控制块中含有信号量相关的重要参数，在信号量各种状态间起到纽带的作用。信号量相关接口如下图所示，对一个信号量的操作包含：**创建 / 初始化信号量、获取信号量、释放信号量、删除 / 脱离信号量**。
+
+![信号量相关接口](https://www.rt-thread.org/document/site/rt-thread-version/rt-thread-standard/programming-manual/ipc1/figures/06sem_ops.png)
+
+#### 6.1.3.1 创建和删除信号量
+1. 当创建一个信号量时，内核首先创建一个信号量控制块，然后对该控制块进行基本的初始化工作，创建信号量使用下面的函数接口：
+```
+ rt_sem_t rt_sem_create(const char *name,
+                        rt_uint32_t value,
+                        rt_uint8_t flag);
+```
+2. 当调用这个函数时，系统将先从对象管理器中分配一个 semaphore 对象，并初始化这个对象，然后初始化父类 IPC 对象以及与 semaphore 相关的部分。在创建信号量指定的参数中，信号量标志参数决定了当信号量不可用时，多个线程等待的排队方式。当选择 RT_IPC_FLAG_FIFO（先进先出）方式时，那么等待线程队列将按照先进先出的方式排队，先进入的线程将先获得等待的信号量；当选择 RT_IPC_FLAG_PRIO（优先级等待）方式时，等待线程队列将按照优先级进行排队，优先级高的等待线程将先获得等待的信号量。
+3. RT_IPC_FLAG_FIFO 属于非实时调度方式，除非应用程序非常在意先来后到，并且你清楚地明白所有涉及到该信号量的线程都将会变为非实时线程，方可使用 RT_IPC_FLAG_FIFO，否则建议采用 RT_IPC_FLAG_PRIO，即确保线程的实时性。
+4. 下表描述了该函数的输入参数与返回值：
+
+| **参数**    | **描述**                                              |
+| --------- | --------------------------------------------------- |
+| name      | 信号量名称                                               |
+| value     | 信号量初始值                                              |
+| flag      | 信号量标志，它可以取如下数值： RT_IPC_FLAG_FIFO 或 RT_IPC_FLAG_PRIO |
+| **返回**    | ——                                                  |
+| RT_NULL   | 创建失败                                                |
+| 信号量的控制块指针 | 创建成功                                                |
+
+5. 系统不再使用信号量时，可通过删除信号量以释放系统资源，适用于动态创建的信号量。删除信号量使用下面的函数接口：
+```
+rt_err_t rt_sem_delete(rt_sem_t sem);
+```
+6. 调用这个函数时，系统将删除这个信号量。**如果删除该信号量时，有线程正在等待该信号量，那么删除操作会先唤醒等待在该信号量上的线程（等待线程的返回值是 - RT_ERROR），然后再释放信号量的内存资源**。下表描述了该函数的输入参数与返回值：
+
+|**参数**|**描述**|
+|---|---|
+|sem|rt_sem_create() 创建的信号量对象|
+|**返回**|——|
+|RT_EOK|删除成功|
+
+#### 6.1.3.2 初始化和脱离信号量 
+对于静态信号量对象，它的内存空间在编译时期就被编译器分配出来，放在读写数据段或未初始化数据段上，此时使用信号量就不再需要使用 rt_sem_create 接口来创建它，而只需在使用前对它进行初始化即可。初始化信号量对象可使用下面的函数接口：
+
+```
+rt_err_t rt_sem_init(rt_sem_t       sem,
+                    const char     *name,
+                    rt_uint32_t    value,
+                    rt_uint8_t     flag)
+```
+
+当调用这个函数时，系统将对这个 semaphore 对象进行初始化，然后初始化 IPC 对象以及与 semaphore 相关的部分。信号量标志可用上面创建信号量函数里提到的标志。下表描述了该函数的输入参数与返回值：
+
+|**参数**|**描述**|
+|---|---|
+|sem|信号量对象的句柄|
+|name|信号量名称|
+|value|信号量初始值|
+|flag|信号量标志，它可以取如下数值： RT_IPC_FLAG_FIFO 或 RT_IPC_FLAG_PRIO|
+|**返回**|——|
+|RT_EOK|初始化成功|
+
+脱离信号量就是让信号量对象从内核对象管理器中脱离，适用于静态初始化的信号量。脱离信号量使用下面的函数接口：
+
+```
+rt_err_t rt_sem_detach(rt_sem_t sem);
+```
+
+使用该函数后，内核先唤醒所有挂在该信号量等待队列上的线程，然后将该信号量从内核对象管理器中脱离。原来挂起在信号量上的等待线程将获得 - RT_ERROR 的返回值。下表描述了该函数的输入参数与返回值：
+
+|**参数**|**描述**|
+|---|---|
+|sem|信号量对象的句柄|
+|**返回**|——|
+|RT_EOK|脱离成功|
+
+#### 6.1.3.3 获取信号量 
+
+线程通过获取信号量来获得信号量资源实例，当信号量值大于零时，线程将获得信号量，并且相应的信号量值会减 1，获取信号量使用下面的函数接口：
+
+```
+rt_err_t rt_sem_take (rt_sem_t sem, rt_int32_t timeout);
+```
+
+在调用这个函数时，如果信号量的值等于零，那么说明当前信号量资源实例不可用，申请该信号量的线程将根据 time 参数的情况选择直接返回、或挂起等待一段时间、或永久等待，直到其他线程或中断释放该信号量。如果在参数 time 指定的时间内依然得不到信号量，线程将超时返回，返回值是 - RT_ETIMEOUT。下表描述了该函数的输入参数与返回值：
+
+|**参数**|**描述**|
+|---|---|
+|sem|信号量对象的句柄|
+|time|指定的等待时间，单位是操作系统时钟节拍（OS Tick）|
+|**返回**|——|
+|RT_EOK|成功获得信号量|
+|-RT_ETIMEOUT|超时依然未获得信号量|
+|-RT_ERROR|其他错误|
+
+#### 6.1.3.4 无等待获取信号量 
+
+当用户不想在申请的信号量上挂起线程进行等待时，可以使用无等待方式获取信号量，无等待获取信号量使用下面的函数接口：
+
+```
+rt_err_t rt_sem_trytake(rt_sem_t sem);
+```
+
+这个函数与 `rt_sem_take(sem, RT_WAITING_NO)` 的作用相同，即当线程申请的信号量资源实例不可用的时候，它不会等待在该信号量上，而是直接返回 - RT_ETIMEOUT。下表描述了该函数的输入参数与返回值：
+
+|**参数**|**描述**|
+|---|---|
+|sem|信号量对象的句柄|
+|**返回**|——|
+|RT_EOK|成功获得信号量|
+|-RT_ETIMEOUT|获取失败|
+
+#### 6.1.3.5 释放信号量 
+
+释放信号量可以唤醒挂起在该信号量上的线程。释放信号量使用下面的函数接口：
+
+```
+rt_err_t rt_sem_release(rt_sem_t sem);
+```
+
+例如当信号量的值等于零时，并且有线程等待这个信号量时，释放信号量将唤醒等待在该信号量线程队列中的第一个线程，由它获取信号量；否则将把信号量的值加 1。下表描述了该函数的输入参数与返回值：
+
+|**参数**|**描述**|
+|---|---|
+|sem|信号量对象的句柄|
+|**返回**|——|
+|RT_EOK|成功释放信号量|
+
+### 6.1.4 信号量应用示例 
+
+这是一个信号量使用例程，该例程创建了一个动态信号量，初始化两个线程，一个线程发送信号量，一个线程接收到信号量后，执行相应的操作。如下代码所示：
+
+> 注意：RT-Thread 5.0 及更高的版本将 `ALIGN` 关键字改成了 `rt_align`，使用时注意修改。
+
+**信号量的使用**
+
+```
+#include <rtthread.h>
+
+#define THREAD_PRIORITY 25
+#define THREAD_TIMESLICE 5
+
+/* 信号量退出标志 */
+static rt_bool_t sem_flag = 0;
+/* 指向信号量的指针 */
+static rt_sem_t dynamic_sem = RT_NULL;
+
+rt_align(RT_ALIGN_SIZE)
+static char thread1_stack[1024];
+static struct rt_thread thread1;
+static void rt_thread1_entry(void *parameter)
+{
+    static rt_uint8_t count = 0;
+
+    while (1)
+    {
+        if (count <= 100)
+        {
+            count++;
+        }
+        else
+        {
+            rt_kprintf("thread1 exiting...\n");
+            sem_flag = 1;
+            rt_sem_release(dynamic_sem);
+            count = 0;
+            return;
+        }
+
+        /* count 每计数 10 次，就释放一次信号量 */
+        if (0 == (count % 10))
+        {
+            rt_kprintf("t1 release a dynamic semaphore.\n");
+            rt_sem_release(dynamic_sem);
+        }
+    }
+}
+
+rt_align(RT_ALIGN_SIZE)
+static char thread2_stack[1024];
+static struct rt_thread thread2;
+static void rt_thread2_entry(void *parameter)
+{
+    static rt_err_t result;
+    static rt_uint8_t number = 0;
+    while (1)
+    {
+        /* 永久方式等待信号量，获取到信号量，则执行 number 自加的操作 */
+        result = rt_sem_take(dynamic_sem, RT_WAITING_FOREVER);
+        if (sem_flag && result == RT_EOK)
+        {
+            rt_kprintf("thread2 exiting...\n");
+            rt_sem_delete(dynamic_sem);
+            sem_flag = 0;
+            number = 0;
+            return;
+        }
+        else
+        {
+            number++;
+            rt_kprintf("t2 take a dynamic semaphore. number = %d\n", number);
+        }
+    }
+}
+
+/* 信号量示例的初始化 */
+int semaphore_sample(void)
+{
+    /* 创建一个动态信号量，初始值是 0 */
+    dynamic_sem = rt_sem_create("dsem", 0, RT_IPC_FLAG_PRIO);
+    if (dynamic_sem == RT_NULL)
+    {
+        rt_kprintf("create dynamic semaphore failed.\n");
+        return -1;
+    }
+    else
+    {
+        rt_kprintf("create done. dynamic semaphore value = 0.\n");
+    }
+
+    rt_thread_init(&thread1,
+                   "thread1",
+                   rt_thread1_entry,
+                   RT_NULL,
+                   &thread1_stack[0],
+                   sizeof(thread1_stack),
+                   THREAD_PRIORITY, THREAD_TIMESLICE);
+    rt_thread_startup(&thread1);
+
+    rt_thread_init(&thread2,
+                   "thread2",
+                   rt_thread2_entry,
+                   RT_NULL,
+                   &thread2_stack[0],
+                   sizeof(thread2_stack),
+                   THREAD_PRIORITY - 1, THREAD_TIMESLICE);
+    rt_thread_startup(&thread2);
+
+    return 0;
+}
+/* 导出到 msh 命令列表中 */
+MSH_CMD_EXPORT(semaphore_sample, semaphore sample);
+```
+
+仿真运行结果：
+
+```
+ \ | /
+- RT -     Thread Operating System
+ / | \     4.1.1 build Sep  2 2024 14:52:06
+ 2006 - 2022 Copyright by RT-Thread team
+msh >semaphore_sample
+create done. dynamic semaphore value = 0.
+msh >thread1 release a dynamic semaphore.
+thread2 take a dynamic semaphore. number = 1
+thread1 release a dynamic semaphore.
+thread2 take a dynamic semaphore. number = 2
+thread1 release a dynamic semaphore.
+thread2 take a dynamic semaphore. number = 3
+thread1 release a dynamic semaphore.
+thread2 take a dynamic semaphore. number = 4
+thread1 release a dynamic semaphore.
+thread2 take a dynamic semaphore. number = 5
+thread1 release a dynamic semaphore.
+thread2 take a dynamic semaphore. number = 6
+thread1 release a dynamic semaphore.
+thread2 take a dynamic semaphore. number = 7
+thread1 release a dynamic semaphore.
+thread2 take a dynamic semaphore. number = 8
+thread1 release a dynamic semaphore.
+thread2 take a dynamic semaphore. number = 9
+thread1 release a dynamic semaphore.
+thread2 take a dynamic semaphore. number = 10
+thread1 exiting...
+thread2 exiting...
+
+msh >semaphore_sample
+create done. dynamic semaphore value = 0.
+msh >thread1 release a dynamic semaphore.
+thread2 take a dynamic semaphore. number = 1
+thread1 release a dynamic semaphore.
+thread2 take a dynamic semaphore. number = 2
+thread1 release a dynamic semaphore.
+thread2 take a dynamic semaphore. number = 3
+thread1 release a dynamic semaphore.
+thread2 take a dynamic semaphore. number = 4
+thread1 release a dynamic semaphore.
+thread2 take a dynamic semaphore. number = 5
+thread1 release a dynamic semaphore.
+thread2 take a dynamic semaphore. number = 6
+thread1 release a dynamic semaphore.
+thread2 take a dynamic semaphore. number = 7
+thread1 release a dynamic semaphore.
+thread2 take a dynamic semaphore. number = 8
+thread1 release a dynamic semaphore.
+thread2 take a dynamic semaphore. number = 9
+thread1 release a dynamic semaphore.
+thread2 take a dynamic semaphore. number = 10
+thread1 exiting...
+thread2 exiting...
+```
+
+如上面运行结果：线程 1 在 count 计数为 10 的倍数时（count 计数为 100 之后线程退出），发送一个信号量，线程 2 在接收信号量后，对 number 进行加 1 操作。
+
+信号量的另一个应用例程如下所示，本例程将使用 2 个线程、3 个信号量实现生产者与消费者的例子。其中：
+
+3 个信号量分别为：①lock：信号量锁的作用，因为 2 个线程都会对同一个数组 array 进行操作，所以该数组是一个共享资源，锁用来保护这个共享资源。②empty：空位个数，初始化为 5 个空位。③full：满位个数，初始化为 0 个满位。
+
+2 个线程分别为：①生产者线程：获取到空位后，产生一个数字，循环放入数组中，然后释放一个满位。②消费者线程：获取到满位后，读取数组内容并相加，然后释放一个空位。
+
+**生产者消费者例程**
+
+```
+#include <rtthread.h>
+
+#define THREAD_PRIORITY       6
+#define THREAD_STACK_SIZE     512
+#define THREAD_TIMESLICE      5
+
+/* 定义最大 5 个元素能够被产生 */
+#define MAXSEM 5
+
+/* 用于放置生产的整数数组 */
+rt_uint32_t array[MAXSEM];
+
+/* 指向生产者、消费者在 array 数组中的读写位置 */
+static rt_uint32_t set, get;
+
+/* 指向线程控制块的指针 */
+static rt_thread_t producer_tid = RT_NULL;
+static rt_thread_t consumer_tid = RT_NULL;
+
+struct rt_semaphore sem_lock;
+struct rt_semaphore sem_empty, sem_full;
+
+/* 生产者线程入口 */
+void producer_thread_entry(void *parameter)
+{
+    int cnt = 0;
+
+    /* 运行 10 次 */
+    while (cnt < 10)
+    {
+        /* 获取一个空位 */
+        rt_sem_take(&sem_empty, RT_WAITING_FOREVER);
+
+        /* 修改 array 内容，上锁 */
+        rt_sem_take(&sem_lock, RT_WAITING_FOREVER);
+        array[set % MAXSEM] = cnt + 1;
+        rt_kprintf("the producer generates a number: %d\n", array[set % MAXSEM]);
+        set++;
+        rt_sem_release(&sem_lock);
+
+        /* 发布一个满位 */
+        rt_sem_release(&sem_full);
+        cnt++;
+
+        /* 暂停一段时间 */
+        rt_thread_mdelay(20);
+    }
+
+    rt_kprintf("the producer exit!\n");
+    cnt = 0;
+}
+
+/* 消费者线程入口 */
+void consumer_thread_entry(void *parameter)
+{
+    rt_uint32_t sum = 0;
+
+    while (1)
+    {
+        /* 获取一个满位 */
+        rt_sem_take(&sem_full, RT_WAITING_FOREVER);
+
+        /* 临界区，上锁进行操作 */
+        rt_sem_take(&sem_lock, RT_WAITING_FOREVER);
+        sum += array[get % MAXSEM];
+        rt_kprintf("the consumer[%d] get a number: %d\n", (get % MAXSEM), array[get % MAXSEM]);
+        get++;
+        rt_sem_release(&sem_lock);
+
+        /* 释放一个空位 */
+        rt_sem_release(&sem_empty);
+
+        /* 生产者生产到 10 个数目，停止，消费者线程相应停止 */
+        if (get == 10) break;
+
+        /* 暂停一小会时间 */
+        rt_thread_mdelay(50);
+    }
+
+    rt_kprintf("the consumer sum is: %d\n", sum);
+    rt_kprintf("the consumer exit!\n");
+    rt_sem_detach(&sem_lock);
+    rt_sem_detach(&sem_empty);
+    rt_sem_detach(&sem_full);
+    sum = 0;
+}
+
+int producer_consumer(void)
+{
+    set = 0;
+    get = 0;
+
+    /* 初始化 3 个信号量 */
+    rt_sem_init(&sem_lock, "lock",     1,      RT_IPC_FLAG_PRIO);
+    rt_sem_init(&sem_empty, "empty",   MAXSEM, RT_IPC_FLAG_PRIO);
+    rt_sem_init(&sem_full, "full",     0,      RT_IPC_FLAG_PRIO);
+
+    /* 创建生产者线程 */
+    producer_tid = rt_thread_create("producer",
+                                    producer_thread_entry, RT_NULL,
+                                    THREAD_STACK_SIZE,
+                                    THREAD_PRIORITY - 1,
+                                    THREAD_TIMESLICE);
+    if (producer_tid != RT_NULL)
+    {
+        rt_thread_startup(producer_tid);
+    }
+    else
+    {
+        rt_kprintf("create thread producer failed");
+        return -1;
+    }
+
+    /* 创建消费者线程 */
+    consumer_tid = rt_thread_create("consumer",
+                                    consumer_thread_entry, RT_NULL,
+                                    THREAD_STACK_SIZE,
+                                    THREAD_PRIORITY + 1,
+                                    THREAD_TIMESLICE);
+    if (consumer_tid != RT_NULL)
+    {
+        rt_thread_startup(consumer_tid);
+    }
+    else
+    {
+        rt_kprintf("create thread consumer failed");
+        return -1;
+    }
+
+    return 0;
+}
+
+/* 导出到 msh 命令列表中 */
+MSH_CMD_EXPORT(producer_consumer, producer_consumer sample);
+```
+
+该例程的仿真结果如下：
+
+```
+ \ | /
+- RT -     Thread Operating System
+ / | \     4.1.1 build Sep  2 2024 18:24:30
+ 2006 - 2022 Copyright by RT-Thread team
+msh >producer_consumer
+the producer generates a number: 1
+the consumer[0] get a number: 1
+msh >the producer generates a number: 2
+the producer generates a number: 3
+the consumer[1] get a number: 2
+the producer generates a number: 4
+the producer generates a number: 5
+the consumer[2] get a number: 3
+the producer generates a number: 6
+the producer generates a number: 7
+the producer generates a number: 8
+the consumer[3] get a number: 4
+the producer generates a number: 9
+the consumer[4] get a number: 5
+the producer generates a number: 10
+the producer exit!
+the consumer[0] get a number: 6
+the consumer[1] get a number: 7
+the consumer[2] get a number: 8
+the consumer[3] get a number: 9
+the consumer[4] get a number: 10
+the consumer sum is: 55
+the consumer exit!
+
+msh >producer_consumer
+the producer generates a number: 1
+the consumer[0] get a number: 1
+msh >the producer generates a number: 2
+the producer generates a number: 3
+the consumer[1] get a number: 2
+the producer generates a number: 4
+the producer generates a number: 5
+the consumer[2] get a number: 3
+the producer generates a number: 6
+the producer generates a number: 7
+the producer generates a number: 8
+the consumer[3] get a number: 4
+the producer generates a number: 9
+the consumer[4] get a number: 5
+the producer generates a number: 10
+the producer exit!
+the consumer[0] get a number: 6
+the consumer[1] get a number: 7
+the consumer[2] get a number: 8
+the consumer[3] get a number: 9
+the consumer[4] get a number: 10
+the consumer sum is: 55
+the consumer exit!
+```
+
+本例程可以理解为生产者生产产品放入仓库，消费者从仓库中取走产品。
+
+（1）生产者线程：
+
+1）获取 1 个空位（放产品 number），此时空位减 1；
+
+2）上锁保护；本次的产生的 number 值为 cnt+1，把值循环存入数组 array 中；再开锁；
+
+3）释放 1 个满位（给仓库中放置一个产品，仓库就多一个满位），满位加 1；
+
+（2）消费者线程：
+
+1）获取 1 个满位（取产品 number），此时满位减 1；
+
+2）上锁保护；将本次生产者生产的 number 值从 array 中读出来，并与上次的 number 值相加；再开锁；
+
+3）释放 1 个空位（从仓库上取走一个产品，仓库就多一个空位），空位加 1。
+
+生产者依次产生 10 个 number，消费者依次取走，并将 10 个 number 的值求和。信号量锁 lock 保护 array 临界区资源：保证了消费者每次取 number 值的排他性，实现了线程间同步。
+
+### 6.1.5 信号量的使用场合 
+
+信号量是一种非常灵活的同步方式，可以运用在多种场合中。形成锁、同步、资源计数等关系，也能方便的用于线程与线程、中断与线程间的同步中。
+#### 6.1.5.1 线程同步 
+线程同步是信号量最简单的一类应用。例如，使用信号量进行两个线程之间的同步，信号量的值初始化成 0，表示具备 0 个信号量资源实例；而尝试获得该信号量的线程，将直接在这个信号量上进行等待。
+
+当持有信号量的线程完成它处理的工作时，释放这个信号量，可以把等待在这个信号量上的线程唤醒，让它执行下一部分工作。这类场合也可以看成把信号量用于工作完成标志：持有信号量的线程完成它自己的工作，然后通知等待该信号量的线程继续下一部分工作。
+#### 6.1.5.2 ~~锁~~（该功能仅做了解） 
+
+锁，单一的锁常应用于多个线程间对同一共享资源（即临界区）的访问。信号量在作为锁来使用时，通常应将信号量资源实例初始化成 1，代表系统默认有一个资源可用，因为信号量的值始终在 1 和 0 之间变动，所以这类锁也叫做二值信号量。如下图所示，当线程需要访问共享资源时，它需要先获得这个资源锁。当这个线程成功获得资源锁时，其他打算访问共享资源的线程会由于获取不到资源而挂起，这是因为其他线程在试图获取这个锁时，这个锁已经被锁上（信号量值是 0）。当获得信号量的线程处理完毕，退出临界区时，它将会释放信号量并把锁解开，而挂起在锁上的第一个等待线程将被唤醒从而获得临界区的访问权。
+
+![锁](https://www.rt-thread.org/document/site/rt-thread-version/rt-thread-standard/programming-manual/ipc1/figures/06sem_lock.png)
+
+Note
+
+注：在计算机操作系统发展历史上，人们早期使用二值信号量来保护临界区，但是在1990年，研究人员发现了使用信号量保护临界区会导致无界优先级反转的问题，因此提出了互斥量的概念。如今，我们已经不使用二值信号量来保护临界区，互斥量取而代之。
+
+#### 6.1.5.3 中断与线程的同步 
+
+信号量也能够方便地应用于中断与线程间的同步，例如一个中断触发，中断服务例程需要通知线程进行相应的数据处理。这个时候可以设置信号量的初始值是 0，线程在试图持有这个信号量时，由于信号量的初始值是 0，线程直接在这个信号量上挂起直到信号量被释放。当中断触发时，先进行与硬件相关的动作，例如从硬件的 I/O 口中读取相应的数据，并确认中断以清除中断源，而后释放一个信号量来唤醒相应的线程以做后续的数据处理。例如 FinSH 线程的处理方式，如下图所示。
+
+![FinSH 的中断、线程间同步示意图](https://www.rt-thread.org/document/site/rt-thread-version/rt-thread-standard/programming-manual/ipc1/figures/06inter_ths_commu2.png)
+
+信号量的值初始为 0，当 FinSH 线程试图取得信号量时，因为信号量值是 0，所以它会被挂起。当 console 设备有数据输入时，产生中断，从而进入中断服务例程。在中断服务例程中，它会读取 console 设备的数据，并把读得的数据放入 UART buffer 中进行缓冲，而后释放信号量，释放信号量的操作将唤醒 shell 线程。在中断服务例程运行完毕后，如果系统中没有比 shell 线程优先级更高的就绪线程存在时，shell 线程将持有信号量并运行，从 UART buffer 缓冲区中获取输入的数据。
+
+Note
+
+注：中断与线程间的互斥不能采用信号量（锁）的方式，而应采用开关中断的方式。
+
+#### 6.1.5.4 资源计数 
+
+信号量也可以认为是一个递增或递减的计数器，需要注意的是信号量的值非负。例如：初始化一个信号量的值为 5，则这个信号量可最大连续减少 5 次，直到计数器减为 0。资源计数适合于线程间工作处理速度不匹配的场合，这个时候信号量可以做为前一线程工作完成个数的计数，而当调度到后一线程时，它也可以以一种连续的方式一次处理多个事件。例如，生产者与消费者问题中，生产者可以对信号量进行多次释放，而后消费者被调度到时能够一次处理多个信号量资源。
+
+Note
+
+注：一般资源计数类型多是混合方式的线程间同步，因为对于单个的资源处理依然存在线程的多重访问，这就需要对一个单独的资源进行访问、处理，并进行锁方式的互斥操作。
+## 6.2 互斥量
+
+## 6.3 事件集
+
 # 7. IO设备模型
 # 8. Uart串口设备
 # 9. ADC设备
