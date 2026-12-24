@@ -53,7 +53,10 @@
               "state": {
                 "file": "软件/数据库/数据库.md",
                 "mode": "source",
-                "source": false
+                "source": false,
+                "backlinks": null,
+                "propertiesDisplay": null,
+                "inlineTitle": null
               },
               "icon": "lucide-file",
               "title": "数据库"
@@ -233,7 +236,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 337.1666259765625
+    "width": 200
   },
   "left-ribbon": {
     "hiddenItems": {
@@ -248,32 +251,35 @@
       "obsidian-git:Open Git source control": false
     }
   },
-  "active": "903babad9257cc05",
+  "active": "aadb1d9f8f7bfc31",
   "lastOpenFiles": [
     "软件/数据库/未命名.md",
-    "软件/数据库/数据库.md",
-    "软件/数据库/attachments/image-1797935479402.png",
-    "软件/数据库/attachments/image-1797935449881.png",
-    "软件/数据库/attachments/image-1797935408272.png",
-    "软件/数据库/attachments/image-1797935364924.png",
-    "软件/数据库/attachments/image-1797935220201.png",
-    "软件/数据库/attachments/image-1797934984955.png",
-    "软件/数据库/attachments/image-1797934939480.png",
-    "软件/数据库/attachments/image-1797934830055.png",
-    "软件/数据库/attachments/image-1797934678660.png",
-    "软件/数据库/attachments/image-1797934609021.png",
     "软件/数据库/期末复习.md",
+    "硬件/大学物理/重点.md",
+    "硬件/大学物理/attachments/image-1798112405791.png",
+    "硬件/大学物理/attachments/image-1798112379401.png",
+    "硬件/大学物理/attachments/image-1798112021757.png",
+    "硬件/大学物理/attachments/image-1798111829652.png",
     "硬件/大学物理/大物.md",
+    "软件/数据库/数据库.md",
+    "软件/离散数学/离散数学.md",
+    "软件/离散数学/attachments/image-1798095693534.png",
+    "软件/离散数学/attachments/image-1798017802720.png",
+    "软件/离散数学/attachments/image-1798016894334.png",
+    "软件/离散数学/attachments/image-1798016516967.png",
+    "软件/离散数学/attachments/image-1798016058752.png",
+    "软件/离散数学/attachments/image-1798015691242.png",
+    "软件/离散数学/attachments",
+    "软件/离散数学",
+    "软件/离散数学.md",
+    "软件/数据库/数据库知识点汇总.docx",
+    "软件/数据库/数据库原理要点.doc",
     "硬件/大学物理/attachments",
     "硬件/大学物理",
     "软件/Linux/课件/第5章线程2-停止和取消终止.pptx",
     "软件/Linux/课件/第5章线程3-属性、线程清理、私有数据.pptx",
     "软件/Linux/课件/第5章线程-同步和互斥1-互斥锁.pptx",
     "软件/Linux/课件/第5章线程-同步和互斥3-条件变量.pptx",
-    "软件/Linux/课件/第5章线程-同步和互斥2-读写锁.pptx",
-    "软件/Linux/课件/第6章网络编程——socket编程.ppt",
-    "软件/Linux/课件/第1章1Linux编程基础.pptx",
-    "软件/Linux/课件/第1章2Linux下c程序开发vim编辑器.pptx",
     "软件/RT-Thread/RT-Thread.md",
     "软件/RT-Thread/RT-Thread思维导图.md",
     "软件/QT&LVGL/俄罗斯方块.md",
@@ -291,10 +297,6 @@
     "硬件/电路设计/DCDC模块设计.md",
     "硬件/电路设计/复位电路.md",
     "硬件/PCB/绘制技巧.md",
-    "硬件/PCB.md",
-    "学习路线.md",
-    "软件/QT&LVGL/QT.md",
-    "软件/代码编写规范/volatile.md",
-    "软件/代码编写规范/编写规范.md"
+    "硬件/PCB.md"
   ]
 }
