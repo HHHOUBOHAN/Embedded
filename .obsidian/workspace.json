@@ -11,12 +11,17 @@
             "id": "009a6de0f9f5255e",
             "type": "leaf",
             "state": {
-              "type": "docx-view",
+              "type": "markdown",
               "state": {
-                "file": "软件/RT-Thread/RT-Thread OS.docx"
+                "file": "软件/离散数学/离散数学_完整复习大纲_按频排序.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": null,
+                "propertiesDisplay": null,
+                "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "RT-Thread OS"
+              "title": "离散数学_完整复习大纲_按频排序"
             }
           },
           {
@@ -27,7 +32,10 @@
               "state": {
                 "file": "软件/C语言/结构体.md",
                 "mode": "source",
-                "source": false
+                "source": false,
+                "backlinks": null,
+                "propertiesDisplay": null,
+                "inlineTitle": null
               },
               "icon": "lucide-file",
               "title": "结构体"
@@ -49,21 +57,16 @@
             "id": "aadb1d9f8f7bfc31",
             "type": "leaf",
             "state": {
-              "type": "markdown",
+              "type": "bases",
               "state": {
-                "file": "软件/数据库/数据库.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": null,
-                "propertiesDisplay": null,
-                "inlineTitle": null
+                "file": "未命名.base",
+                "viewName": "视图"
               },
-              "icon": "lucide-file",
-              "title": "数据库"
+              "icon": "lucide-table",
+              "title": "未命名"
             }
           }
-        ],
-        "currentTab": 3
+        ]
       }
     ],
     "direction": "vertical"
@@ -200,7 +203,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "软件/数据库/数据库.md",
+                "file": "软件/离散数学/离散数学_完整复习大纲_按频排序.md",
                 "followCursor": true,
                 "showSearch": true,
                 "searchQuery": ""
@@ -236,7 +239,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 200
+    "width": 407.1666259765625
   },
   "left-ribbon": {
     "hiddenItems": {
@@ -251,24 +254,30 @@
       "obsidian-git:Open Git source control": false
     }
   },
-  "active": "aadb1d9f8f7bfc31",
+  "active": "903babad9257cc05",
   "lastOpenFiles": [
+    "软件/离散数学/attachments/image-1798281564394.png",
+    "软件/离散数学/attachments/image-1798281443681.png",
+    "软件/离散数学/attachments/image-1798275622538.png",
+    "软件/离散数学/attachments/image-1798273875957.png",
+    "软件/离散数学/离散数学.md",
+    "软件/离散数学/离散数学_完整复习大纲_按频排序.md",
+    "软件/离散数学/attachments/image-1798245350894.png",
+    "软件/RT-Thread/RT-Thread OS.docx",
+    "软件/C语言/结构体.md",
+    "软件/RT-Thread/RT-Thread思维导图.md",
+    "未命名.base",
+    "软件/数据库/attachments/image-1797935364924.png",
+    "软件/离散数学/attachments/image-1798199460574.png",
+    "软件/离散数学/attachments/image-1798199348052.png",
+    "软件/数据库/数据库.md",
+    "软件/数据库/attachments/image-1798113720607.png",
+    "软件/数据库/attachments/image-1798112644267.png",
     "软件/数据库/未命名.md",
     "软件/数据库/期末复习.md",
     "硬件/大学物理/重点.md",
     "硬件/大学物理/attachments/image-1798112405791.png",
-    "硬件/大学物理/attachments/image-1798112379401.png",
-    "硬件/大学物理/attachments/image-1798112021757.png",
-    "硬件/大学物理/attachments/image-1798111829652.png",
     "硬件/大学物理/大物.md",
-    "软件/数据库/数据库.md",
-    "软件/离散数学/离散数学.md",
-    "软件/离散数学/attachments/image-1798095693534.png",
-    "软件/离散数学/attachments/image-1798017802720.png",
-    "软件/离散数学/attachments/image-1798016894334.png",
-    "软件/离散数学/attachments/image-1798016516967.png",
-    "软件/离散数学/attachments/image-1798016058752.png",
-    "软件/离散数学/attachments/image-1798015691242.png",
     "软件/离散数学/attachments",
     "软件/离散数学",
     "软件/离散数学.md",
@@ -278,12 +287,8 @@
     "硬件/大学物理",
     "软件/Linux/课件/第5章线程2-停止和取消终止.pptx",
     "软件/Linux/课件/第5章线程3-属性、线程清理、私有数据.pptx",
-    "软件/Linux/课件/第5章线程-同步和互斥1-互斥锁.pptx",
-    "软件/Linux/课件/第5章线程-同步和互斥3-条件变量.pptx",
     "软件/RT-Thread/RT-Thread.md",
-    "软件/RT-Thread/RT-Thread思维导图.md",
     "软件/QT&LVGL/俄罗斯方块.md",
-    "软件/C语言/结构体.md",
     "硬件/焊接/经验.md",
     "软件/FreeRTOS/课程相关资料.md",
     "软件/FreeRTOS/FreeRTOS内核移植2.md",
@@ -296,7 +301,6 @@
     "软件/Linux/文件编程.md",
     "硬件/电路设计/DCDC模块设计.md",
     "硬件/电路设计/复位电路.md",
-    "硬件/PCB/绘制技巧.md",
-    "硬件/PCB.md"
+    "硬件/PCB/绘制技巧.md"
   ]
 }
